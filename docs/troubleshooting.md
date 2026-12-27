@@ -23,6 +23,19 @@ pnpm run deploy:dry-run
 pnpm --dir cloudflare exec wrangler whoami
 ```
 
+## Deploy Button 表单缺少 Token 输入框、被预填默认值或要求填 `SUB_STORE_PUBLIC_DOWNLOAD_HOSTS`
+
+正常情况下，一键部署页只会要求填写空白的 `SUB_STORE_ADMIN_TOKEN` 和 `SUB_STORE_PUBLIC_DOWNLOAD_TOKEN`（两个不同的随机值），不会要求填写 `SUB_STORE_PUBLIC_DOWNLOAD_HOSTS`。
+
+- 如果输入框出现 `replace-with-...`、`example` 等固定字符串，不要直接使用，替换为自己生成的随机值。
+- 如果表单没有弹出两个 Token 输入框，或强制要求填写 `SUB_STORE_PUBLIC_DOWNLOAD_HOSTS`，说明你部署的是旧版本副本。请同步上游最新版本后重新部署，或在 Cloudflare Worker 的「Settings -> Variables and Secrets」中手动添加这两个 Secret 后重新触发部署。
+
+跨平台生成随机值：
+
+```bash
+node --input-type=module -e "import{randomBytes as r}from'node:crypto';console.log(r(32).toString('base64url'));console.log(r(32).toString('base64url'))"
+```
+
 ## 没有 Cloudflare 账号
 
 这个项目必须运行在 Cloudflare Workers + D1 上。可以先阅读文档和准备本地配置，但不能完成线上部署。
@@ -98,6 +111,25 @@ pnpm --dir cloudflare exec wrangler secret put SUB_STORE_PUBLIC_DOWNLOAD_TOKEN -
 pnpm run seed:validate
 pnpm run seed:render
 pnpm run seed:remote
+```
+
+也可以直接按管理端首次使用卡片完成 Source → Collection → 下载链接。
+
+## CLI 第一次运行时没有 setup 文件
+
+真实交互式终端会打开快速引导。非交互 Agent 环境会创建 `config/agent-setup.local.json` 示例并停止，这是为了避免把示例订阅 URL 部署到生产。
+
+三种继续方式：
+
+```bash
+# 编辑真实 Sources / Collections 后继续
+pnpm run install:cloudflare
+
+# 明确部署空应用，之后在网页配置
+pnpm run install:quick
+
+# 只检查环境
+pnpm run install:doctor
 ```
 
 ## 下载链接返回 401

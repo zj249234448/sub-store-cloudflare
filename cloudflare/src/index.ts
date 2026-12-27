@@ -1,39 +1,35 @@
 import { Hono } from "hono";
 import { apiRoutes } from "./routes/api";
 import { downloadRoutes } from "./routes/download";
-import { applyCorsHeaders } from "./lib/http";
-import type { SubStoreEnv } from "./types";
+import { applySecurityHeaders } from "./lib/http";
+import { PayloadTooLargeError } from "./lib/limits";
 
 const app = new Hono<{ Bindings: SubStoreEnv }>();
 
 app.onError((error, c) => {
-  console.log({
+  // Oversized stored text is a client error, not a server fault, so it is not logged.
+  if (error instanceof PayloadTooLargeError) {
+    return c.json({ status: "failed", error: { code: 413, message: error.message } }, 413);
+  }
+  console.error(JSON.stringify({
     level: "error",
-    route: c.req.path,
-    message: error.message,
-    stack: error.stack,
-  });
+    method: c.req.method,
+    // Only the redacted path is logged; query strings can carry tokens and are never logged.
+    route: redactPath(c.req.path),
+    requestId: c.req.header("cf-ray") || undefined,
+    message: redactSecrets(error.message),
+    stack: error.stack ? redactSecrets(error.stack) : undefined,
+  }));
   return c.json(
     {
       status: "failed",
       error: {
         code: 500,
-        message: error.message,
+        message: "Internal server error",
       },
     },
     500,
   );
-});
-
-app.options("*", (c) => {
-  const origin = c.req.header("origin") || "";
-  return new Response(null, {
-    headers: {
-      "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
-      "Access-Control-Allow-Headers": "Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Sub-Store-Token",
-    },
-  });
 });
 
 app.route("/api", apiRoutes);
@@ -52,24 +48,35 @@ app.notFound((c) => c.env.ASSETS?.fetch(c.req.raw) || c.text("Not Found", 404));
 export default {
   async fetch(request: Request, env: SubStoreEnv, ctx: ExecutionContext) {
     const url = new URL(request.url);
-    const hostname = (request.headers.get("x-forwarded-host") || request.headers.get("host") || url.hostname)
-      .split(":")[0]
-      .toLowerCase();
+    const hostname = url.hostname.toLowerCase();
     const publicDownloadHosts = (env.SUB_STORE_PUBLIC_DOWNLOAD_HOSTS || "")
       .split(",")
       .map((host) => host.trim().toLowerCase())
       .filter(Boolean);
 
     if (publicDownloadHosts.includes(hostname) && !url.pathname.startsWith("/download/")) {
-      return new Response("Not Found", {
+      return applySecurityHeaders(new Response("Not Found", {
         status: 404,
         headers: {
           "cache-control": "no-store",
         },
-      });
+      }));
     }
 
     const response = await app.fetch(request, env, ctx);
-    return applyCorsHeaders(response, request.headers.get("origin") || undefined);
+    return applySecurityHeaders(response);
   },
-};
+} satisfies ExportedHandler<SubStoreEnv>;
+
+// /download/:type/:name/:target/:token carries a share or download token in its fifth segment.
+function redactPath(path: string) {
+  const segments = path.split("/");
+  if (segments[1] === "download") {
+    for (let index = 5; index < segments.length; index += 1) segments[index] = ":token";
+  }
+  return segments.join("/");
+}
+
+function redactSecrets(text: string) {
+  return text.replace(/([?&;]token=)[^&\s"']*/gi, "$1[redacted]");
+}

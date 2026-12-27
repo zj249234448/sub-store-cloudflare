@@ -3,7 +3,8 @@
   "name": "sub-store-cloudflare",
   "main": "cloudflare/src/index.ts",
   "workers_dev": true,
-  "compatibility_date": "2026-06-28",
+  "compatibility_date": "2026-07-08",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "frontend/dist",
     "binding": "ASSETS",
@@ -29,7 +30,6 @@
     }
   ],
   "vars": {
-    "SUB_STORE_APP_NAME": "Sub-Store Cloudflare",
-    "SUB_STORE_PUBLIC_DOWNLOAD_HOSTS": ""
+    "SUB_STORE_APP_NAME": "Sub-Store Cloudflare"
   }
 }

@@ -1,3 +1,5 @@
+import 'modern-css-reset/dist/reset.min.css';
+import '@/assets/styles/tone.css';
 import '@/assets/styles/fonts.scss';
 import '@/assets/styles/global.scss';
 import '@/assets/styles/overwritten_css_var.scss';
@@ -6,21 +8,22 @@ import i18n from '@/locales';
 import '@/plugin/awesomeIcon';
 
 import nutUi from '@/plugin/nutui';
-import router from '@/router';
 import '@/plugin/touch'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 
-import 'modern-css-reset/dist/reset.min.css';
 import '@/assets/styles/reduced-motion-fix.scss';
 import { createPinia } from 'pinia';
 import 'virtual:svg-icons-register';
 import { createApp } from 'vue';
+import { setUnauthorizedHandler } from '@/api';
 import { syncAdminTokenFromUrl } from '@/utils/adminToken';
+import { resetToTokenEntry } from '@/utils/session';
 
 import App from './App.vue';
 
-function initializeApp() {
+async function initializeApp() {
   syncAdminTokenFromUrl();
+  const { default: router } = await import('@/router');
 
   // 创建一个回调函数来处理变化
   const callback = function(mutationsList, observer) {
@@ -45,9 +48,13 @@ function initializeApp() {
   app.use(router);
   app.use(pinia);
   app.use(i18n);
+  // 401：清除 token 并回到 token 输入界面
+  setUnauthorizedHandler(() => {
+    void resetToTokenEntry(router);
+  });
   app.component('font-awesome-icon', FontAwesomeIcon);
   app.component('svg-icon', SvgIcon);
   app.mount('#app');
 }
 
-initializeApp();
+void initializeApp();

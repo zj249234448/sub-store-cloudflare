@@ -9,9 +9,14 @@
   >
     <div
       class="sub-item-wrapper"
-      :class="{ 'is-dual-column': props.isDualColumn }"
-      :style="{ padding: itemPadding }"
+      :class="{
+        'is-dual-column': props.isDualColumn,
+        'is-simple': appearanceSetting.isSimpleMode,
+      }"
+      tabindex="0"
       @click="handleContentClick"
+      @keydown.enter.self="handleContentClick"
+      @keydown.space.self.prevent="handleContentClick"
     >
       <div
         v-if="
@@ -22,121 +27,63 @@
         class="progress"
         :style="{ width: `${flow.progress * 100}%` }"
       ></div>
-      <!-- compareSub -->
-      <div
-        class="sub-img-wrappers"
-        :style="{ 'margin-top': imageMarginTop }"
+
+      <!-- 图标触发即时预览（无嵌套方框外框） -->
+      <button
+        v-if="appearanceSetting.isShowIcon"
+        type="button"
+        class="sub-item-icon-btn tone-focus"
+        :class="{
+          'is-simple': appearanceSetting.isSimpleMode,
+          'is-dual': props.isDualColumn,
+        }"
+        :aria-label="t('subPage.actions.preview')"
+        :title="t('subPage.actions.preview')"
         @click.stop="compareSub"
       >
-        <!-- icon visible -->
-        <div v-if="appearanceSetting.isShowIcon">
-          <div v-if="isIconColor">
-            <nut-avatar
-              v-if="props[props.type].icon"
-              :size="avatarSize"
-              :url="props[props.type].icon"
-              bg-color=""
-            />
-            <nut-avatar
-              v-else
-              :size="avatarSize"
-              :url="icon"
-              bg-color=""
-            />
-          </div>
-          <div v-else>
-            <nut-avatar
-              class="sub-item-customer-icon"
-              :size="avatarSize"
-              :url="props[props.type].icon || icon"
-              bg-color=""
-            />
-          </div>
-        </div>
-      </div>
+        <nut-avatar
+          v-if="props[props.type].icon"
+          :class="{ 'sub-item-customer-icon': !isIconColor }"
+          :size="avatarSize"
+          :url="props[props.type].icon"
+          bg-color=""
+        />
+        <font-awesome-icon
+          v-else
+          class="sub-item-type-glyph"
+          :icon="defaultTypeIcon"
+          aria-hidden="true"
+        />
+      </button>
+
       <div class="sub-item-content">
         <div class="sub-item-title-wrapper">
           <h3
-            v-if="!appearanceSetting.isSimpleMode"
             class="sub-item-title"
+            :class="{ 'is-simple': appearanceSetting.isSimpleMode }"
             :title="displayName"
           >
             <span class="sub-item-name">{{ displayName }}</span>
-            <!-- <span v-if="appOpenBtnVisible" class="app-url" @click.stop="openAppUrl" :title="typeof flow === 'object' ? flow.appUrl : ''">
-              <font-awesome-icon icon="fa-solid fa-square-arrow-up-right" />
-            </span> -->
-            <span v-for="i in tag" :key="i" class="tag">
-              <nut-tag>{{ i }}</nut-tag>
-            </span>
-          </h3>
-          <h3
-            v-else
-            class="sub-item-title"
-            style="color: var(--primary-text-color); font-size: 16px"
-            :title="displayName"
-          >
-            <span class="sub-item-name">{{ displayName }}</span>
-            <!-- <span v-if="appOpenBtnVisible" class="app-url" @click.stop="openAppUrl" :title="typeof flow === 'object' ? flow.appUrl : ''">
-              <font-awesome-icon icon="fa-solid fa-square-arrow-up-right" />
-            </span> -->
             <span v-for="i in tag" :key="i" class="tag">
               <nut-tag>{{ i }}</nut-tag>
             </span>
           </h3>
 
-          <!-- onClickCopyLink 拷贝 -->
           <div
             class="sub-item-menu"
             :class="{ 'simple-mode': appearanceSetting.isSimpleMode }"
           >
-            <!-- 更多 -->
+            <!-- 复制链接（直出高频操作，不再藏在 < 折角后） -->
             <button
-              v-if="appearanceSetting.isSubItemMenuFold"
-              class="compare-sub-link"
-              :aria-label="itemMenuVisible ? t('subPage.actions.closeMenu') : t('subPage.actions.openMenu')"
-              :title="itemMenuVisible ? t('subPage.actions.closeMenu') : t('subPage.actions.openMenu')"
-              @click.stop="switchItemMenuVisible"
+              type="button"
+              class="sub-item-action-btn tone-focus"
+              :aria-label="t('subPage.actions.copyLink')"
+              :title="t('subPage.actions.copyLink')"
+              @click.stop="onClickCopyLink"
             >
-              <font-awesome-icon
-                :icon="
-                  itemMenuVisible
-                    ? 'fa-solid fa-angle-right'
-                    : 'fa-solid fa-ellipsis'
-                "
-              />
+              <font-awesome-icon icon="fa-solid fa-clone" aria-hidden="true" />
             </button>
-            <template
-              v-if="itemMenuVisible || !appearanceSetting.isSubItemMenuFold"
-            >
-              <!-- 官网 -->
-              <button
-                v-if="appOpenBtnVisible"
-                class="compare-sub-link"
-                :aria-label="t('subPage.actions.openApp')"
-                :title="t('subPage.actions.openApp')"
-                @click.stop="openAppUrl"
-              >
-                <font-awesome-icon icon="fa-solid fa-square-arrow-up-right" />
-              </button>
-              <!-- 预览 -->
-              <button
-                v-if="!appearanceSetting.isShowIcon"
-                class="compare-sub-link"
-                :aria-label="t('subPage.actions.preview')"
-                :title="t('subPage.actions.preview')"
-                @click.stop="compareSub"
-              >
-                <font-awesome-icon icon="fa-solid fa-eye" />
-              </button>
-              <button
-                class="copy-sub-link"
-                :aria-label="t('subPage.actions.copyLink')"
-                :title="t('subPage.actions.copyLink')"
-                @click.stop="onClickCopyLink"
-              >
-                <font-awesome-icon icon="fa-solid fa-clone" />
-              </button>
-            </template>
+
             <!-- 刷新 -->
             <button
               v-if="
@@ -144,45 +91,42 @@
                 (!appearanceSetting.isSimpleMode ||
                   appearanceSetting.isSimpleReicon)
               "
-              class="refresh-sub-flow"
+              type="button"
+              class="sub-item-action-btn tone-focus"
               :aria-label="t('subPage.actions.refresh')"
               :title="t('subPage.actions.refresh')"
               @click.stop="onClickRefresh"
             >
-              <font-awesome-icon icon="fa-solid fa-arrow-rotate-right" />
+              <font-awesome-icon icon="fa-solid fa-arrow-rotate-right" aria-hidden="true" />
             </button>
+
             <!-- 编辑 -->
             <button
-              v-if="!appearanceSetting.isSimpleMode"
-              class="copy-sub-link"
+              type="button"
+              class="sub-item-action-btn tone-focus"
               :aria-label="t('subPage.actions.edit')"
               :title="t('subPage.actions.edit')"
               @click.stop="onClickEdit"
             >
-              <font-awesome-icon icon="fa-solid fa-pen-nib" />
+              <font-awesome-icon icon="fa-solid fa-pen-nib" aria-hidden="true" />
             </button>
+
+            <!-- 更多操作菜单 -->
             <button
-              v-else
-              class="refresh-sub-flow"
-              :aria-label="t('subPage.actions.edit')"
-              :title="t('subPage.actions.edit')"
-              @click.stop="onClickEdit"
-            >
-              <font-awesome-icon icon="fa-solid fa-pen-nib" />
-            </button>
-            <!-- 打开侧边栏 -->
-            <button
-              v-if="!isMobile()"
               ref="moreAction"
-              class="copy-sub-link"
+              type="button"
+              class="sub-item-action-btn tone-focus"
+              aria-haspopup="menu"
+              :aria-expanded="moreMenuVisible"
               :aria-label="t('subPage.actions.moreActions')"
               :title="t('subPage.actions.moreActions')"
-              @click.stop="swipeController"
+              @click.stop="toggleMoreMenu"
             >
-              <font-awesome-icon icon="fa-solid fa-angles-right" />
+              <font-awesome-icon icon="fa-solid fa-ellipsis-vertical" aria-hidden="true" />
             </button>
           </div>
         </div>
+
         <template v-if="!appearanceSetting.isSimpleMode">
           <template v-if="isDualNonSimpleMode">
             <p class="sub-item-detail">
@@ -222,14 +166,13 @@
         <template v-else>
           <p v-if="type === 'sub'" class="sub-item-detail-isSimple">
             <template v-if="typeof flow === 'string'">
-              <span style="font-weight: normal">
+              <span>
                 {{ simpleSubDetailLine }}
               </span>
             </template>
             <template v-else-if="typeof flow === 'object'">
               <span
                 v-if="simpleSubDetailLine"
-                style="font-weight: normal"
                 :title="flow.planName"
               >
                 {{ simpleSubDetailLine }}
@@ -248,93 +191,106 @@
         </template>
       </div>
     </div>
-    <!-- 加入判断 开启拖动不显示 -->
+
+    <!-- 触屏滑动操作：克制单色中性按钮，消除彩色状态壳（TONE-VIS-STATUS-SLOP） -->
     <template v-if="appearanceSetting.isLeftRight" #left>
-      <!-- Copy -->
       <div class="sub-item-swipe-btn-wrapper">
-        <nut-button
-          shape="square"
-          type="primary"
-          class="sub-item-swipe-btn"
+        <button
+          type="button"
+          class="sub-item-swipe-btn tone-focus"
           :aria-label="t('subPage.actions.cloneConfig')"
           :title="t('subPage.actions.cloneConfig')"
-          @click="onClickCopyConfig"
+          @click.stop="onClickCopyConfig"
         >
-          <font-awesome-icon icon="fa-solid fa-paste" />
-        </nut-button>
+          <font-awesome-icon icon="fa-solid fa-paste" aria-hidden="true" />
+        </button>
       </div>
       <div class="sub-item-swipe-btn-wrapper">
-        <nut-button
-          shape="square"
-          type="success"
-          class="sub-item-swipe-btn"
+        <button
+          type="button"
+          class="sub-item-swipe-btn tone-focus"
           :aria-label="t('subPage.actions.openDownload')"
           :title="t('subPage.actions.openDownload')"
           @click.stop="onClickOpenDownload"
         >
-          <font-awesome-icon icon="fa-solid fa-file-export" />
-        </nut-button>
+          <font-awesome-icon icon="fa-solid fa-file-export" aria-hidden="true" />
+        </button>
       </div>
-      <!-- preview -->
-      <!-- <div class="sub-item-swipe-btn-wrapper">
-        <nut-button shape="square" type="success" class="sub-item-swipe-btn" @click="onClickPreview">
-          <font-awesome-icon icon="fa-solid fa-eye" />
-        </nut-button>
-      </div> -->
-      <!-- del -->
       <div class="sub-item-swipe-btn-wrapper">
-        <nut-button
-          shape="square"
-          type="danger"
-          class="sub-item-swipe-btn"
+        <button
+          type="button"
+          class="sub-item-swipe-btn is-danger tone-focus"
           :aria-label="t('subPage.actions.delete')"
           :title="t('subPage.actions.delete')"
-          @click="onClickDelete"
+          @click.stop="onClickDelete"
         >
-          <font-awesome-icon icon="fa-solid fa-trash-can" />
-        </nut-button>
+          <font-awesome-icon icon="fa-solid fa-trash-can" aria-hidden="true" />
+        </button>
       </div>
     </template>
 
     <template v-else #right>
       <div class="sub-item-swipe-btn-wrapper">
-        <nut-button
-          shape="square"
-          type="primary"
-          class="sub-item-swipe-btn"
+        <button
+          type="button"
+          class="sub-item-swipe-btn tone-focus"
           :aria-label="t('subPage.actions.cloneConfig')"
           :title="t('subPage.actions.cloneConfig')"
           @click.stop="onClickCopyConfig"
         >
-          <font-awesome-icon icon="fa-solid fa-paste" />
-        </nut-button>
+          <font-awesome-icon icon="fa-solid fa-paste" aria-hidden="true" />
+        </button>
       </div>
       <div class="sub-item-swipe-btn-wrapper">
-        <nut-button
-          shape="square"
-          type="success"
-          class="sub-item-swipe-btn"
+        <button
+          type="button"
+          class="sub-item-swipe-btn tone-focus"
           :aria-label="t('subPage.actions.openDownload')"
           :title="t('subPage.actions.openDownload')"
           @click.stop="onClickOpenDownload"
         >
-          <font-awesome-icon icon="fa-solid fa-file-export" />
-        </nut-button>
+          <font-awesome-icon icon="fa-solid fa-file-export" aria-hidden="true" />
+        </button>
       </div>
       <div class="sub-item-swipe-btn-wrapper">
-        <nut-button
-          shape="square"
-          type="danger"
-          class="sub-item-swipe-btn"
+        <button
+          type="button"
+          class="sub-item-swipe-btn is-danger tone-focus"
           :aria-label="t('subPage.actions.delete')"
           :title="t('subPage.actions.delete')"
           @click.stop="onClickDelete"
         >
-          <font-awesome-icon icon="fa-solid fa-trash-can" />
-        </nut-button>
+          <font-awesome-icon icon="fa-solid fa-trash-can" aria-hidden="true" />
+        </button>
       </div>
     </template>
   </nut-swipe>
+
+  <!-- 弹出菜单挂到 body：卡片自身 overflow:hidden，不能在卡片内渲染 -->
+  <Teleport to="body">
+    <div
+      v-if="moreMenuVisible"
+      ref="moreMenu"
+      class="sub-item-more-menu"
+      role="menu"
+      :style="moreMenuStyle"
+      @click.stop
+      @keydown="onMoreMenuContainerKeydown"
+    >
+      <button
+        v-for="action in moreMenuActions"
+        :key="action.key"
+        type="button"
+        class="more-menu-item tone-focus"
+        :class="{ 'is-danger': action.danger }"
+        role="menuitem"
+        @click="action.handler"
+      >
+        <font-awesome-icon :icon="action.icon" aria-hidden="true" />
+        <span>{{ action.label }}</span>
+      </button>
+    </div>
+  </Teleport>
 
   <CompareTable
     v-if="compareTableIsVisible"
@@ -369,26 +325,24 @@
 
 <script lang="ts" setup>
 import { Dialog, Toast } from "@nutui/nutui";
-import { useClipboard } from "@vueuse/core";
+import { useClipboard, useEventListener } from "@vueuse/core";
+import axios from "axios";
 import dayjs from "dayjs";
 import { storeToRefs } from "pinia";
-import { computed, ref, toRaw } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, toRaw } from "vue";
 import useV3Clipboard from "vue-clipboard3";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
 import { useCloudflareApi } from "@/api/app";
-import logoIcon from "@/assets/icons/logo.png";
-import logoRedIcon from "@/assets/icons/logo-red.png";
 import PreviewPanel from "@/components/PreviewPanel.vue";
-import { useHostAPI } from "@/hooks/useHostAPI";
 import { usePopupRoute } from "@/hooks/usePopupRoute";
 import { useAppNotifyStore } from "@/store/appNotify";
 import { useGlobalStore } from "@/store/global";
 import { useSettingsStore } from "@/store/settings";
 import { useSubsStore } from "@/store/subs";
+import { getDownloadLink } from "@/utils/downloadLink";
 import { getString } from "@/utils/flowTransfer";
-import { isMobile } from "@/utils/isMobile";
 import CompareTable from "@/views/CompareTable.vue";
 
 const props = defineProps<{
@@ -409,7 +363,14 @@ const compareTableIsVisible = ref(false);
 usePopupRoute(compareTableIsVisible);
 const previewPanelVisible = ref(false);
 
-const moreAction = ref();
+useEventListener(window, "keydown", (event: KeyboardEvent) => {
+  if (event.key === "Escape" && !event.isComposing && previewPanelVisible.value) {
+    event.preventDefault();
+    previewPanelVisible.value = false;
+  }
+});
+
+const moreAction = ref<HTMLElement | null>(null);
 const swipe = ref();
 const swipeIsOpen = ref(false);
 const compareData = ref();
@@ -421,17 +382,8 @@ const cloudflareApi = useCloudflareApi();
 const settingsStore = useSettingsStore();
 const { appearanceSetting } = storeToRefs(settingsStore);
 
-const {
-  isFlowFetching,
-  // isSimpleMode,
-  // isLeftRight,
-  // isIconColor,
-  // isSimpleReicon,
-  // isDefaultIcon,
-  // subProgressStyle,
-} = storeToRefs(globalStore);
+const { isFlowFetching } = storeToRefs(globalStore);
 const { showNotify } = useAppNotifyStore();
-const { currentUrl: host } = useHostAPI();
 
 const displayName =
   props[props.type].displayName || props[props.type]["display-name"] || props[props.type].name;
@@ -440,11 +392,7 @@ const name = props[props.type].name;
 const tag = props[props.type].tag;
 const remark = props[props.type].remark;
 const remarkText = computed(() => {
-  if (remark) {
-    return remark;
-  } else {
-    return "";
-  }
+  return remark || "";
 });
 const shouldInlineRemarkInSecondLine = computed(() => {
   return Boolean(
@@ -462,20 +410,14 @@ const isDualNonSimpleMode = computed(() => {
 });
 const { flows } = storeToRefs(subsStore);
 
-const icon = computed(() => {
-  return appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon;
+const defaultTypeIcon = computed(() => {
+  if (props.type === "collection") return "fa-solid fa-layer-group";
+  if (props.sub?.source === "local") return "fa-solid fa-code";
+  return "fa-solid fa-link";
 });
 const avatarSize = computed(() => {
-  if (appearanceSetting.value.isSimpleMode) return "36";
-  return props.isDualColumn ? "40" : "48";
-});
-const itemPadding = computed(() => {
-  if (appearanceSetting.value.isSimpleMode) return "9px";
-  return props.isDualColumn ? "12px" : "16px";
-});
-const imageMarginTop = computed(() => {
-  if (appearanceSetting.value.isSimpleMode) return "5px";
-  return props.isDualColumn ? "2px" : "0";
+  if (appearanceSetting.value.isSimpleMode) return "28";
+  return props.isDualColumn ? "32" : "36";
 });
 
 const isIconColor = computed(() => {
@@ -484,26 +426,14 @@ const isIconColor = computed(() => {
 
 const collectionDetail = computed(() => {
   const nameList = props?.collection.subscriptions || [];
-  const subTags = props?.collection.subscriptionTags || [];
-  if (nameList.length === 0 && subTags.length === 0) {
+  if (nameList.length === 0) {
     return t("subPage.collectionItem.noSub");
-  } else {
-    const displayNameList = nameList.map((name) => {
-      const sub = subsStore.getOneSub(name);
-      return sub?.displayName || sub?.["display-name"] || sub?.name || `${name}(🚫)`;
-    });
-    if (nameList.length === 0) {
-      return `${t("subPage.collectionItem.containTag")}: ${subTags.join(", ")}`;
-    }
-    if (subTags.length === 0) {
-      return `${t("subPage.collectionItem.contain")}: ${displayNameList.join(
-        ", ",
-      )}`;
-    }
-    return `${t("subPage.collectionItem.containTag")}: ${subTags.join(
-      ", ",
-    )} | ${t("subPage.collectionItem.contain")}: ${displayNameList.join(", ")}`;
   }
+  const displayNameList = nameList.map((itemName) => {
+    const sub = subsStore.getOneSub(itemName);
+    return sub?.displayName || sub?.["display-name"] || sub?.name || `${itemName}(🚫)`;
+  });
+  return `${t("subPage.collectionItem.contain")}: ${displayNameList.join(", ")}`;
 });
 const appendRemarkToSimpleDetailLine = (value: string) => {
   if (!shouldInlineRemarkInSecondLine.value) {
@@ -711,12 +641,6 @@ const appOpenBtnVisible = computed(() => {
   );
 });
 
-const itemMenuVisible = ref(false);
-
-const switchItemMenuVisible = () => {
-  itemMenuVisible.value = !itemMenuVisible.value;
-};
-
 const openAppUrl = () => {
   if (typeof flow.value === "object" && flow.value?.appUrl) {
     window.open(flow.value.appUrl);
@@ -743,8 +667,8 @@ const fetchCompareData = async (data?: any) => {
     console.error(e);
     compareData.value = null;
   }
-  await refreshSubFlowsIfNeeded()
-  
+  await refreshSubFlowsIfNeeded();
+
   Toast.hide("compare");
 };
 
@@ -769,12 +693,10 @@ const compareSub = async () => {
 
 const refreshCompare = async () => {
   try {
-    // 重新获取最新订阅/组合订阅信息
     const type = props.type === 'collection' ? 'collection' : 'sub';
     const infoRes = await cloudflareApi.getOne(type, name);
     const latestData = (infoRes?.data?.status === 'success' ? infoRes.data.data : null) ?? (props.sub ?? props.collection);
     await fetchCompareData(latestData);
-    // 同步更新 store，使进入编辑器时数据一致
     subsStore.setOneData(props.type === 'collection' ? 'collections' : 'subs', name, latestData);
   } catch (e) {
     console.error(e);
@@ -782,58 +704,96 @@ const refreshCompare = async () => {
     Toast.hide("compare");
   }
 };
-const swipeClose = () => {
-  swipe.value.close();
+
+// 更多操作弹出菜单：所有设备都提供清晰菜单入口，触屏设备仍可左滑
+const moreMenuVisible = ref(false);
+const moreMenu = ref<HTMLElement>();
+const moreMenuStyle = ref<Record<string, string>>({});
+const MORE_MENU_GAP = 6;
+const MORE_MENU_EDGE = 8;
+
+const placeMoreMenu = async () => {
+  await nextTick();
+  const trigger = moreAction.value;
+  const menu = moreMenu.value;
+  if (!trigger || !menu) return;
+
+  const triggerRect = trigger.getBoundingClientRect();
+  const { width, height } = menu.getBoundingClientRect();
+  const left = Math.min(
+    Math.max(triggerRect.right - width, MORE_MENU_EDGE),
+    window.innerWidth - width - MORE_MENU_EDGE,
+  );
+  const fitsBelow = triggerRect.bottom + MORE_MENU_GAP + height <= window.innerHeight - MORE_MENU_EDGE;
+  const top = fitsBelow
+    ? triggerRect.bottom + MORE_MENU_GAP
+    : Math.max(triggerRect.top - MORE_MENU_GAP - height, MORE_MENU_EDGE);
+  moreMenuStyle.value = { left: `${left}px`, top: `${top}px` };
 };
-const swipeController = () => {
-  if (swipeIsOpen.value) {
-    swipe.value.close();
-    swipeIsOpen.value = false;
-    if (moreAction.value) moreAction.value.style.transform = "rotate(0deg)";
 
-    document.removeEventListener('click', handleGlobalClick);
-  } else {
-    if (appearanceSetting.value.isLeftRight) {
-      swipe.value.open("right");
-      setTimeout(() => {
-        swipeIsOpen.value = true;
-        setTimeout(() => {
-          document.addEventListener('click', handleGlobalClick);
-        }, 10);
-      }, 100);
-    } else {
-      swipe.value.open("left");
-      setTimeout(() => {
-        swipeIsOpen.value = true;
-        if (moreAction.value) moreAction.value.style.transform = "rotate(180deg)";
-
-        setTimeout(() => {
-          document.addEventListener('click', handleGlobalClick);
-        }, 10);
-      }, 100);
-    }
+const closeMoreMenu = (restoreFocus = false) => {
+  if (!moreMenuVisible.value) return;
+  moreMenuVisible.value = false;
+  document.removeEventListener("click", onDocumentClickOutside);
+  document.removeEventListener("keydown", onMoreMenuKeydown);
+  window.removeEventListener("resize", onWindowCloseMenu);
+  window.removeEventListener("scroll", onWindowCloseMenu, true);
+  if (restoreFocus && moreAction.value?.isConnected) {
+    moreAction.value.focus();
   }
 };
 
-const handleGlobalClick = (event) => {
-  const swipeRightEl = document.querySelector('.nut-swipe__right');
-  const swipeLeftEl = document.querySelector('.nut-swipe__left');
+const onDocumentClickOutside = () => closeMoreMenu(false);
+const onWindowCloseMenu = () => closeMoreMenu(false);
 
-  if ((swipeRightEl && swipeRightEl.contains(event.target)) ||
-      (swipeLeftEl && swipeLeftEl.contains(event.target))) {
+const onMoreMenuKeydown = (event: KeyboardEvent) => {
+  if (event.key === "Escape" && !event.isComposing) {
+    event.preventDefault();
+    closeMoreMenu(true);
+  }
+};
+
+const onMoreMenuContainerKeydown = (event: KeyboardEvent) => {
+  const items = Array.from(moreMenu.value?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+  if (items.length === 0) return;
+  const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    items[(currentIndex + 1) % items.length].focus();
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    items[(currentIndex - 1 + items.length) % items.length].focus();
+  } else if (event.key === "Home") {
+    event.preventDefault();
+    items[0].focus();
+  } else if (event.key === "End") {
+    event.preventDefault();
+    items[items.length - 1].focus();
+  }
+};
+
+const toggleMoreMenu = async () => {
+  if (moreMenuVisible.value) {
+    closeMoreMenu(false);
     return;
   }
-
-  swipe.value.close();
-  swipeIsOpen.value = false;
-  if (moreAction.value) moreAction.value.style.transform = "rotate(0deg)";
-
-  document.removeEventListener('click', handleGlobalClick);
+  moreMenuVisible.value = true;
+  await placeMoreMenu();
+  const firstItem = moreMenu.value?.querySelector<HTMLElement>('[role="menuitem"]');
+  firstItem?.focus();
+  setTimeout(() => {
+    if (!moreMenuVisible.value) return;
+    document.addEventListener("click", onDocumentClickOutside);
+    document.addEventListener("keydown", onMoreMenuKeydown);
+    window.addEventListener("resize", onWindowCloseMenu);
+    window.addEventListener("scroll", onWindowCloseMenu, true);
+  }, 0);
 };
+
+onBeforeUnmount(() => closeMoreMenu(false));
 
 const onDeleteConfirm = async () => {
   await subsStore.deleteItem(props.type, name, "permanent");
-  // Notify.danger(t('subPage.deleteItem.succeedNotify'), { duration: 1500 });
 };
 
 const ismove = ref(false);
@@ -843,7 +803,6 @@ const setIsMoveOpen = () => {
 
   setTimeout(() => {
     swipeIsOpen.value = true;
-    if (moreAction.value) moreAction.value.style.transform = "rotate(180deg)";
   }, 100);
 
   setTimeoutTF();
@@ -855,22 +814,18 @@ const setIsMoveClose = () => {
   setTimeoutTF();
 };
 
-// 增加延迟防止打开时 触发不了
 const setTimeoutTF = () => {
   setTimeout(() => {
     ismove.value = false;
   }, 200);
 };
 
-
-
-const handleContentClick = (event) => {
+const handleContentClick = (event: Event) => {
   event.stopPropagation();
 
   if (swipeIsOpen.value) {
     swipe.value.close();
     swipeIsOpen.value = false;
-    if (moreAction.value) moreAction.value.style.transform = "rotate(0deg)";
     return;
   }
 
@@ -883,16 +838,14 @@ const openPreviewPanel = () => {
   if (ismove.value) return;
   previewPanelVisible.value = true;
 };
+
 const closeExpandedMenu = () => {
-  swipe.value.close();
+  swipe.value?.close();
   swipeIsOpen.value = false;
-  itemMenuVisible.value = false;
-  if (moreAction.value) moreAction.value.style.transform = "rotate(0deg)";
-  document.removeEventListener("click", handleGlobalClick);
+  closeMoreMenu(false);
 };
 
 const onClickCopyConfig = async () => {
-  // 移除 swipeController() 调用，保持左滑状态
   let data: Sub | Collection;
   switch (props.type) {
     case "sub":
@@ -911,30 +864,81 @@ const onClickCopyConfig = async () => {
   showNotify({ title: t("subPage.copyConfigNotify.succeed") });
   closeExpandedMenu();
 };
-// const onClickExport = async () => {
-//   swipeController()
-//   let data: Sub | Collection;
-//   switch (props.type) {
-//     case "sub":
-//       data = JSON.parse(JSON.stringify(toRaw(props.sub)));
-//       break;
-//     case "collection":
-//       data = JSON.parse(JSON.stringify(toRaw(props.collection)));
-//       break;
-//   }
-//   data.name += `-exportedAt${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`;
-
-//   Toast.loading(t("subPage.copyConfigNotify.loading"), { id: "exportConfig" });
-//   // await cloudflareApi.createItem(props.type + "s", data);
-//   // await subsStore.fetchSubsData();
-//   Toast.hide("exportConfig");
-//   showNotify({ title: t("subPage.copyConfigNotify.succeed") });
-//   swipe.value.close();
-// };
 
 const onClickEdit = () => {
   router.push(`/edit/${props.type}s/${encodeURIComponent(name)}`);
 };
+
+const moreMenuActions = computed(() => {
+  const actions: Array<{
+    key: string;
+    icon: string;
+    label: string;
+    danger?: boolean;
+    handler: () => void | Promise<void>;
+  }> = [
+    {
+      key: "preview",
+      icon: "fa-solid fa-eye",
+      label: t("subPage.actions.preview"),
+      handler: () => {
+        closeMoreMenu(false);
+        compareSub();
+      },
+    },
+  ];
+
+  if (appOpenBtnVisible.value) {
+    actions.push({
+      key: "openApp",
+      icon: "fa-solid fa-square-arrow-up-right",
+      label: t("subPage.actions.openApp"),
+      handler: () => {
+        closeMoreMenu(false);
+        openAppUrl();
+      },
+    });
+  }
+
+  if (props.type === "sub") {
+    actions.push({
+      key: "refresh",
+      icon: "fa-solid fa-arrow-rotate-right",
+      label: t("subPage.actions.refresh"),
+      handler: () => {
+        closeMoreMenu(false);
+        onClickRefresh();
+      },
+    });
+  }
+
+  actions.push(
+    {
+      key: "clone",
+      icon: "fa-solid fa-paste",
+      label: t("subPage.actions.cloneConfig"),
+      handler: onClickCopyConfig,
+    },
+    {
+      key: "download",
+      icon: "fa-solid fa-file-export",
+      label: t("subPage.actions.openDownload"),
+      handler: onClickOpenDownload,
+    },
+    {
+      key: "delete",
+      icon: "fa-solid fa-trash-can",
+      label: t("subPage.actions.delete"),
+      danger: true,
+      handler: () => {
+        closeMoreMenu(false);
+        onClickDelete();
+      },
+    },
+  );
+
+  return actions;
+});
 
 const onClickDelete = () => {
   Dialog({
@@ -948,13 +952,21 @@ const onClickDelete = () => {
   });
 };
 
+// 获取带下载 token 的链接；失败时提示错误，不回退到不带 token 的链接
+const resolveDownloadLink = async () => {
+  try {
+    return await getDownloadLink(props.type, name);
+  } catch (e) {
+    if (!axios.isAxiosError(e)) {
+      showNotify({ type: "danger", title: t("subPage.copyNotify.linkFailed") });
+    }
+    return undefined;
+  }
+};
+
 const onClickCopyLink = async () => {
-  const res = await cloudflareApi.getDownloadLink(props.type, name);
-  const url = res?.data?.status === "success" && res.data.data?.url
-    ? res.data.data.url
-    : `${host.value}/download/${
-      props.type === "collection" ? "collection/" : "source/"
-    }${encodeURIComponent(name)}`;
+  const url = await resolveDownloadLink();
+  if (!url) return;
 
   if (isSupported) {
     await copy(url);
@@ -965,12 +977,9 @@ const onClickCopyLink = async () => {
 };
 
 const onClickOpenDownload = async () => {
-  const res = await cloudflareApi.getDownloadLink(props.type, name);
-  const url = res?.data?.status === "success" && res.data.data?.url
-    ? res.data.data.url
-    : `${host.value}/download/${
-      props.type === "collection" ? "collection/" : "source/"
-    }${encodeURIComponent(name)}`;
+  const url = await resolveDownloadLink();
+  if (!url) return;
+
   window.open(url, "_blank");
   closeExpandedMenu();
 };
@@ -985,19 +994,19 @@ const onClickRefresh = async () => {
   } catch (e) {
     console.error(e);
   }
-  await refreshSubFlowsIfNeeded()
+  await refreshSubFlowsIfNeeded(true);
   Toast.hide("refresh");
   showNotify({ title: t("globalNotify.refresh.succeed") });
 };
 
-const refreshSubFlowsIfNeeded = async () => {
-  if (!props.sub) return
+const refreshSubFlowsIfNeeded = async (force = false) => {
+  if (!props.sub) return;
   try {
-    await subsStore.fetchFlows([props.sub])
+    await subsStore.fetchFlows([props.sub], { force });
   } catch (e) {
-    console.error(e)
+    console.error(e);
   }
-}
+};
 </script>
 
 <style lang="scss" scoped>
@@ -1005,40 +1014,166 @@ const refreshSubFlowsIfNeeded = async () => {
   position: relative;
   display: block;
   min-width: 0;
-}
+  -webkit-user-select: none;
+  user-select: none;
 
+  :deep(.nut-swipe__left) {
+    .sub-item-swipe-btn-wrapper {
+      padding-left: 16px;
+    }
+  }
 
+  :deep(.nut-swipe__right),
+  :deep(.nut-swipe__left) {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 10;
 
-.sub-item-customer-icon {
-  :deep(img) {
-    & {
-      opacity: 0.8;
-      filter: brightness(var(--img-brightness));
+    .sub-item-swipe-btn-wrapper {
+      padding-left: 10px;
+
+      &:last-child {
+        padding-right: 12px;
+      }
+
+      .sub-item-swipe-btn {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: var(--tone-radius-pill);
+        border: 1px solid var(--tone-border);
+        background: var(--tone-bg-surface);
+        color: var(--tone-ink-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+          border-color var(--tone-dur-control) var(--tone-ease-out),
+          color var(--tone-dur-control) var(--tone-ease-out);
+
+        svg {
+          width: 15px;
+          height: 15px;
+          color: currentColor;
+        }
+
+        &:hover {
+          background: var(--tone-bg-subtle);
+          border-color: var(--tone-border-control);
+          color: var(--tone-ink);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
+
+        &.is-danger {
+          color: var(--tone-danger-ink, var(--tone-danger));
+
+          &:hover {
+            background: var(--tone-danger-soft);
+            border-color: var(--tone-danger-border);
+            color: var(--tone-danger-ink, var(--tone-danger));
+          }
+        }
+      }
     }
   }
 }
 
+.sub-item-customer-icon {
+  :deep(img) {
+    filter: brightness(var(--img-brightness));
+  }
+}
+
 .sub-item-wrapper {
-  line-height: 1.4;
+  line-height: 1.45;
+  padding: 14px 16px;
   margin-left: auto;
   margin-right: auto;
-  border-radius: var(--item-card-radios);
+  border-radius: var(--tone-radius-lg);
+  border: 1px solid var(--tone-border);
   display: flex;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
-  background: var(--card-color);
+  background: var(--tone-bg-surface);
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  :deep(.nut-avatar) {
-    flex-shrink: 0;
-    width: 56px;
-    height: 56px;
-    margin-right: 15px;
-    border-radius: 12px;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out);
 
-    img {
-      object-fit: contain;
-      border-radius: 10px;
+  &.is-dual-column {
+    padding: 12px 14px;
+  }
+
+  &.is-simple {
+    padding: 10px 14px;
+  }
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+    border-color: var(--tone-border-control);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tone-accent);
+    outline-offset: -2px;
+  }
+
+  .sub-item-icon-btn {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tone-radius-md);
+    background: transparent;
+    color: var(--tone-ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
+
+    &.is-simple {
+      width: 32px;
+      height: 32px;
+    }
+
+    &:hover {
+      background: var(--tone-bg-surface);
+      box-shadow: inset 0 0 0 1px var(--tone-border);
+      color: var(--tone-ink);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    .sub-item-type-glyph {
+      width: 17px;
+      height: 17px;
+      color: currentColor;
+    }
+
+    :deep(.nut-avatar) {
+      flex-shrink: 0;
+      border-radius: var(--tone-radius-sm);
+
+      img {
+        object-fit: contain;
+        border-radius: var(--tone-radius-sm);
+      }
     }
   }
 
@@ -1046,7 +1181,7 @@ const refreshSubFlowsIfNeeded = async () => {
     z-index: 1;
     flex: 1;
     min-width: 0;
-    line-height: 1.6;
+    line-height: 1.5;
     display: flex;
     flex-direction: column;
 
@@ -1054,78 +1189,87 @@ const refreshSubFlowsIfNeeded = async () => {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 2px;
+      gap: 8px;
 
       .sub-item-title {
+        margin: 0;
         flex: 1 1 auto;
         min-width: 0;
         display: flex;
         align-items: center;
-        gap: 3px;
+        gap: 6px;
         white-space: nowrap;
         overflow: hidden;
-        font-size: 16px;
-        color: var(--primary-text-color);
+        font-size: var(--tone-text-base);
+        font-weight: 600;
+        color: var(--tone-ink);
         vertical-align: middle;
+
+        &.is-simple {
+          font-size: var(--tone-text-base);
+        }
       }
+
       .sub-item-name {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .app-url {
-        font-size: 14px !important;
-        margin: 0 2px;
-      }
+
       .tag {
         display: inline-flex;
         flex: 0 0 auto;
-        margin: 0 1px;
 
         :deep(.nut-tag) {
-          padding: 2px 3px;
+          padding: 2px 6px;
+          border-radius: var(--tone-radius-sm);
+          background: var(--tone-bg-subtle);
+          color: var(--tone-ink-secondary);
+          font-size: var(--tone-text-xs);
+          font-weight: 500;
         }
       }
+
       .sub-item-menu {
-        position: relative;
-        top: 0;
-        // background: var(--card-color);
-        padding: 4px 0;
-        border-radius: var(--item-card-radios);
         display: flex;
         align-items: center;
+        gap: 2px;
         flex-shrink: 0;
-        &.simple-mode {
-          position: relative;
-          top: 8px;
-        }
       }
-      .compare-sub-link,
-      .public-link-action,
-      .copy-sub-link,
-      .refresh-sub-flow {
-        background-color: transparent;
-        border: none;
-        padding: 0 8px;
+
+      .sub-item-action-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--tone-radius-sm);
+        background: transparent;
+        color: var(--tone-ink-muted);
         cursor: pointer;
         display: inline-flex;
         justify-content: center;
         align-items: center;
-        svg {
-          width: 16px;
-          height: 16px;
-          color: var(--comment-text-color);
-        }
-      }
-
-      button {
         white-space: nowrap;
-      }
+        transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+          color var(--tone-dur-control) var(--tone-ease-out);
 
-      div {
-        display: flex;
-        align-items: center;
+        &:hover {
+          background: var(--tone-bg-surface);
+          box-shadow: inset 0 0 0 1px var(--tone-border);
+          color: var(--tone-ink);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
+
+        svg {
+          width: 14px;
+          height: 14px;
+          color: currentColor;
+        }
       }
     }
 
@@ -1137,15 +1281,17 @@ const refreshSubFlowsIfNeeded = async () => {
       word-wrap: break-word;
       word-break: break-all;
       overflow: hidden;
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--comment-text-color);
+      margin: 4px 0 0;
+      font-size: var(--tone-text-xs);
+      font-variant-numeric: tabular-nums;
+      color: var(--tone-ink-muted);
 
       span {
         display: block;
-        line-height: 1.8;
+        line-height: 1.65;
       }
     }
+
     .sub-item-remark {
       display: -webkit-box;
       -webkit-box-orient: vertical;
@@ -1154,9 +1300,10 @@ const refreshSubFlowsIfNeeded = async () => {
       word-wrap: break-word;
       word-break: break-all;
       overflow: hidden;
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--comment-text-color);
+      margin: 4px 0 0;
+      font-size: var(--tone-text-xs);
+      font-variant-numeric: tabular-nums;
+      color: var(--tone-ink-muted);
 
       span {
         display: block;
@@ -1172,43 +1319,37 @@ const refreshSubFlowsIfNeeded = async () => {
       word-wrap: break-word;
       word-break: break-all;
       overflow: hidden;
-      font-size: 12px;
-      margin-top: 2px;
-      max-width: 80%;
-      color: var(--comment-text-color);
+      font-size: var(--tone-text-xs);
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0 0;
+      color: var(--tone-ink-muted);
+
       span {
         display: block;
+        font-weight: 400;
         line-height: 1.5;
       }
     }
   }
+
   .progress {
-    opacity: 0.5;
+    opacity: 0.08;
     z-index: 0;
-    border-radius: var(--item-card-radios);
+    border-radius: var(--tone-radius-lg);
     position: absolute;
     top: 0;
     left: 0;
     width: 0%;
     height: 100%;
-    background: var(--primary-color);
+    background: var(--tone-primary);
   }
 }
 
 .sub-item-swipe.is-dual-column {
   .sub-item-wrapper {
-    :deep(.nut-avatar) {
-      margin-right: 12px;
-    }
-
     > .sub-item-content {
       .sub-item-title-wrapper {
-        align-items: flex-start;
         gap: 6px;
-      }
-
-      .sub-item-title {
-        font-size: 15px;
       }
 
       .sub-item-detail {
@@ -1224,74 +1365,86 @@ const refreshSubFlowsIfNeeded = async () => {
       .dual-non-simple-second-line {
         min-height: 18px;
       }
-
-      .sub-item-detail-isSimple {
-        max-width: 100%;
-      }
     }
   }
 }
 
-.sub-item-swipe {
-  -webkit-user-select: none;
-  user-select: none;
-  :deep(.nut-swipe__left) {
-    .sub-item-swipe-btn-wrapper {
-      padding-left: 24px;
-    }
-  }
-
-  :deep(.nut-swipe__right),
-  :deep(.nut-swipe__left) {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    z-index: 10;
-
-    .sub-item-swipe-btn-wrapper {
-      padding-left: 14px;
-
-      &:last-child {
-        padding-right: 14px;
-      }
-
-      .sub-item-swipe-btn {
-        border-radius: 50%;
-        height: 46px;
-        width: 44px;
-      }
-    }
-  }
-}
-
-.desc-about {
-  display: block;
-  padding: 100px 30px 350px;
-  color: var(--comment-text-color);
-  font-size: 12px;
-  line-height: 20px;
-  margin-top: 8px;
-  margin-bottom: 20px;
-  text-align: left;
-}
-
-.desc-about span {
-  display: inline-block;
-  padding: 6px 0 0 0;
-}
-
-.desc-title a,
-.desc-about a {
-  color: var(--primary-color);
-}
-
-.subs-list-wrapper {
-  margin-bottom: 36px;
-  position: relative;
-}
-
-.sub-img-wrappers {
+.sub-item-more-menu {
+  position: fixed;
+  z-index: var(--tone-z-popover);
+  min-width: 180px;
+  padding: 6px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-lg);
+  background: var(--tone-bg-surface);
+  box-shadow: var(--tone-shadow-popover);
+
+  .more-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--tone-radius-md);
+    background: transparent;
+    color: var(--tone-ink);
+    font-size: var(--tone-text-caption);
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out);
+
+    svg {
+      width: 15px;
+      height: 15px;
+      color: var(--tone-ink-muted);
+    }
+
+    &:hover {
+      background: var(--tone-bg-subtle);
+    }
+
+    &:focus-visible {
+      outline: none;
+      background: var(--tone-bg-subtle);
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    &.is-danger,
+    &.is-danger svg {
+      color: var(--tone-danger-ink, var(--tone-danger));
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .sub-item-wrapper {
+    gap: 8px;
+
+    .sub-item-icon-btn,
+    .sub-item-icon-btn.is-simple {
+      width: 44px;
+      height: 44px;
+    }
+
+    > .sub-item-content .sub-item-title-wrapper {
+      .sub-item-menu {
+        gap: 0;
+      }
+
+      .sub-item-action-btn {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+  }
+
+  .sub-item-more-menu .more-menu-item {
+    min-height: 44px;
+  }
 }
 </style>

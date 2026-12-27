@@ -1,15 +1,3 @@
-export type SubStoreEnv = {
-  ASSETS?: Fetcher;
-  DB: D1Database;
-  SUB_STORE_APP_NAME?: string;
-  SUB_STORE_ADMIN_TOKEN?: string;
-  SUB_STORE_PUBLIC_DOWNLOAD_HOSTS?: string;
-  SUB_STORE_PUBLIC_DOWNLOAD_TOKEN?: string;
-  SUB_STORE_BOOTSTRAP_SOURCE_NAME?: string;
-  SUB_STORE_BOOTSTRAP_SOURCE_DISPLAY_NAME?: string;
-  SUB_STORE_BOOTSTRAP_SOURCE_CONTENT?: string;
-};
-
 export type FilterRule = {
   type:
     | "include"
@@ -22,7 +10,7 @@ export type FilterRule = {
     | "flag"
     | "quick"
     | "resolve"
-    | string;
+    | (string & {});
   field?: string;
   fields?: string[];
   pattern?: string;
@@ -35,12 +23,22 @@ export type FilterRule = {
   position?: "front" | "back";
   template?: string;
   provider?: string;
-  recordType?: "A" | "AAAA" | string;
-  filter?: "disabled" | "removeFailed" | "IPOnly" | "IPv4Only" | "IPv6Only" | string;
+  recordType?: "A" | "AAAA" | (string & {});
+  filter?: "disabled" | "removeFailed" | "IPOnly" | "IPv4Only" | "IPv6Only" | (string & {});
   url?: string;
   edns?: string;
   concurrency?: number | string;
+  scriptId?: string;
+  scriptKind?: "filter" | "operator";
+  arguments?: Record<string, unknown>;
   [key: string]: unknown;
+};
+
+export type ProxyNode = Record<string, unknown> & {
+  name: string;
+  type: string;
+  server?: string;
+  port?: number;
 };
 
 export type SubscriptionSource = {
@@ -92,7 +90,7 @@ export type RoutingTemplateConfig = {
 
 export type TemplateProxyGroup = {
   name: string;
-  type: "select" | "url-test" | "fallback" | "load-balance" | string;
+  type: "select" | "url-test" | "fallback" | "load-balance" | (string & {});
   proxies?: string[];
   filter?: string;
   url?: string;
@@ -115,6 +113,35 @@ export type SubscriptionTarget =
   | "v2ray"
   | "uri"
   | "json";
+
+export type SubscriptionResponseMetadata = {
+  subscriptionUserinfo?: string;
+  profileWebPageUrl?: string;
+  profileUpdateInterval?: string;
+  contentDisposition?: string;
+  etag?: string;
+  lastModified?: string;
+  cacheStatus?: "hit" | "miss" | "refresh" | "stale" | "disabled";
+};
+
+export type DownloadGrantRecord = {
+  id: string;
+  resourceType: "source" | "collection";
+  resourceId: string;
+  target?: SubscriptionTarget;
+  expiresAt?: number;
+  enabled: boolean;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type RecycleBinRecord = {
+  id: string;
+  resourceType: "source" | "collection" | "template" | "share";
+  resourceId: string;
+  snapshot: Record<string, unknown>;
+  deletedAt: number;
+};
 
 export type SourceRecord = {
   id: string;
@@ -151,7 +178,10 @@ export type TemplateRecord = {
   updatedAt: number;
 };
 
-export type AppSettings = Record<string, unknown>;
+export type AppSettings = Record<string, unknown> & {
+  /** Per-request subrequest budget (default 45, clamped to 10..1000). Raise on paid Workers plans. */
+  subrequestLimit?: number;
+};
 
 export type AppConfig = {
   sources: SourceRecord[];
@@ -159,3 +189,9 @@ export type AppConfig = {
   templates: TemplateRecord[];
   settings?: AppSettings;
 };
+
+declare global {
+  interface SubStoreEnv {
+    SUB_STORE_PUBLIC_DOWNLOAD_HOSTS?: string;
+  }
+}

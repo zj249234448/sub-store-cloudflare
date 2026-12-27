@@ -92,6 +92,10 @@ export const useSettingsStore = defineStore("settingsStore", {
       defaultTimeout: "",
       backendRequestConcurrency: "",
       backendRequestConcurrencyWaitTime: "",
+      remoteCacheTtl: "",
+      remoteCacheStaleOnError: true,
+      subrequestLimit: "",
+      nodeInfoApiUrl: "",
       syncTime: 0,
       theme: {
         auto: true,
@@ -179,6 +183,10 @@ export const useSettingsStore = defineStore("settingsStore", {
         this.defaultTimeout = res.data.data.defaultTimeout || "";
         this.backendRequestConcurrency = normalizeSettingInputValue(res.data.data.backendRequestConcurrency);
         this.backendRequestConcurrencyWaitTime = normalizeSettingInputValue(res.data.data.backendRequestConcurrencyWaitTime);
+        this.remoteCacheTtl = normalizeSettingInputValue(res.data.data.remoteCacheTtl);
+        this.remoteCacheStaleOnError = res.data.data.remoteCacheStaleOnError !== false;
+        this.subrequestLimit = normalizeSettingInputValue(res.data.data.subrequestLimit);
+        this.nodeInfoApiUrl = normalizeSettingInputValue(res.data.data.nodeInfoApiUrl);
         this.syncTime = res.data.data.syncTime || 0;
         this.avatarUrl = res.data.data.avatarUrl || "";
 
@@ -206,6 +214,10 @@ export const useSettingsStore = defineStore("settingsStore", {
         this.defaultTimeout = res.data.data.defaultTimeout || "";
         this.backendRequestConcurrency = normalizeSettingInputValue(res.data.data.backendRequestConcurrency);
         this.backendRequestConcurrencyWaitTime = normalizeSettingInputValue(res.data.data.backendRequestConcurrencyWaitTime);
+        this.remoteCacheTtl = normalizeSettingInputValue(res.data.data.remoteCacheTtl);
+        this.remoteCacheStaleOnError = res.data.data.remoteCacheStaleOnError !== false;
+        this.subrequestLimit = normalizeSettingInputValue(res.data.data.subrequestLimit);
+        this.nodeInfoApiUrl = normalizeSettingInputValue(res.data.data.nodeInfoApiUrl);
         this.avatarUrl = res.data.data.avatarUrl || "";
         showNotify({ type: "success", title: t(`myPage.notify.save.succeed`) });
         return true;

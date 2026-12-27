@@ -8,8 +8,9 @@ const TARGET_ALIASES: Record<string, SubscriptionTarget> = {
   mihomo: "mihomo",
   stash: "stash",
   surge: "surge",
-  "surge-mac": "surge-mac",
   surgemac: "surge-mac",
+  "surge-mac": "surge-mac",
+  surge_mac: "surge-mac",
   surfboard: "surfboard",
   loon: "loon",
   egern: "egern",
@@ -37,7 +38,7 @@ const TARGET_ALIASES: Record<string, SubscriptionTarget> = {
 };
 
 export function normalizeTarget(input: string | undefined, userAgent = ""): SubscriptionTarget {
-  const value = String(input || "").toLowerCase();
+  const value = (input || "").toLowerCase();
   const ua = userAgent.toLowerCase();
 
   if (TARGET_ALIASES[value]) return TARGET_ALIASES[value];

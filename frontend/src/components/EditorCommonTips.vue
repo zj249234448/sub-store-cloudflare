@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="editor-common-tips-button"
+    class="editor-common-tips-button tone-touch-target"
     :aria-label="t('editorPage.commonTips.open')"
     :title="t('editorPage.commonTips.open')"
     @click.stop="openTips"
@@ -38,18 +38,25 @@ const openTips = () => {
   margin: 0 0 0 auto;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--tone-radius-pill);
   background: transparent;
-  color: var(--second-text-color);
+  color: var(--tone-ink-muted);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: color var(--tone-dur-control) var(--tone-ease-out),
+    background-color var(--tone-dur-control) var(--tone-ease-out);
 
-  &:hover,
-  &:focus {
-    color: var(--primary-color);
+  &:hover {
+    color: var(--tone-ink);
+    background: var(--tone-bg-subtle);
+  }
+
+  &:focus-visible {
+    color: var(--tone-ink);
     outline: none;
+    box-shadow: var(--tone-shadow-focus);
   }
 
   svg {

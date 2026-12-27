@@ -28,7 +28,7 @@
       class="form-block-wrapper"
     >
       <div
-        v-if="appearanceSetting.isShowIcon && (!editorTabsEnabled || activeEditorTab === 'display')"
+        v-if="appearanceSetting.isShowIcon && hasCustomIcon && (!editorTabsEnabled || activeEditorTab === 'display')"
         class="sticky-title-icon-container"
       >
         <nut-image
@@ -65,6 +65,10 @@
             @blur="customerBlurValidate('name')"
             v-model.trim="form.name"
             :placeholder="$t(`editorPage.subConfig.basic.name.placeholder`)"
+            :disabled="isEditMode"
+            maxlength="64"
+            autocapitalize="none"
+            spellcheck="false"
             type="text"
           />
         </nut-form-item>
@@ -115,7 +119,7 @@
             type="text"
             input-align="right"
             right-icon="rect-right"
-            @click-right-icon="showTagPopup('tag')"
+            @click-right-icon="showTagPopup"
           >
           </nut-input>
         </nut-form-item>
@@ -182,13 +186,12 @@
             ]"
           >
             <template v-slot:label>
-              <span class="label-tips" @click="urlTips">
-                <p>{{$t(`editorPage.subConfig.basic.url.label`)}}</p>
+              <button type="button" class="label-tips" @click="urlTips">
+                <span>{{$t(`editorPage.subConfig.basic.url.label`)}}</span>
                 <span class="tips">
                   <span>{{$t(`editorPage.subConfig.basic.url.tips.label`)}}</span>
-                  <!-- <nut-icon name="tips"></nut-icon> -->
                 </span>
-              </span>
+              </button>
             </template>
             <nut-textarea
               class="textarea-wrapper"
@@ -215,25 +218,24 @@
               "
               type="text"
             /> -->
-            <button class="cimg-button" @click="isDis = false">
+            <button type="button" class="cimg-button tone-touch-target" @click="isDis = false">
               <font-awesome-icon icon="fa-solid fa-maximize" />
               {{ $t(`editorPage.subConfig.basic.url.tips.fullScreenEdit`) }}
             </button>
             <input type="file" ref="fileInput" @change="fileChange" style="display: none">
-            <button class="cimg-button" @click="upload">
+            <button type="button" class="cimg-button tone-touch-target" @click="upload">
               <font-awesome-icon icon="fa-solid fa-cloud-arrow-up" />
               {{ $t(`editorPage.subConfig.basic.url.tips.importFromFile`) }}
             </button>
-            <button class="cimg-button" :disabled="localPreviewLoading || !localContentText.trim()" @click="validateLocalContent()">
+            <button type="button" class="cimg-button tone-touch-target" :disabled="localPreviewLoading || !localContentText.trim()" @click="validateLocalContent()">
               <font-awesome-icon icon="fa-solid fa-check" />
               {{ localPreviewLoading ? $t(`editorPage.subConfig.basic.content.validation.checking`) : $t(`editorPage.subConfig.basic.content.validation.action`) }}
             </button>
-            <span class="button-tips" @click="contentTips">
+            <button type="button" class="button-tips tone-touch-target" @click="contentTips">
                 <span class="tips">
                   <span>{{$t(`editorPage.subConfig.basic.url.tips.label`)}}</span>
-                  <!-- <nut-icon name="tips"></nut-icon> -->
                 </span>
-              </span>
+              </button>
             <div
               v-if="localPreviewSummary"
               class="local-preview-summary"
@@ -306,12 +308,19 @@
         </template>
 
         <template v-else-if="editType === 'collections'">
-          <nut-cell class="nut-form-item line template-trigger" @click.stop="openTemplatePicker">
-            <view class="nut-cell__title nut-form-item__label">
+          <nut-cell
+            class="nut-form-item line template-trigger"
+            tabindex="0"
+            role="button"
+            @click.stop="openTemplatePicker"
+            @keydown.enter.prevent="openTemplatePicker"
+            @keydown.space.prevent="openTemplatePicker"
+          >
+            <div class="nut-cell__title nut-form-item__label">
               {{ $t(`editorPage.subConfig.basic.template.label`) }}
-            </view>
-            <view class="nut-cell__value nut-form-item__body">
-              <view class="nut-form-item__body__slots">
+            </div>
+            <div class="nut-cell__value nut-form-item__body">
+              <div class="nut-form-item__body__slots">
                 <nut-input
                   :model-value="selectedTemplateLabel"
                   :border="false"
@@ -323,33 +332,23 @@
                   @click-left-icon.stop="templateTips"
                   @click-right-icon.stop="openTemplatePicker"
                 />
-              </view>
-            </view>
+              </div>
+            </div>
           </nut-cell>
-          <!-- subscriptionTags -->
-          <nut-form-item
-            :label="$t(`editorPage.subConfig.basic.subscriptionTags.label`)"
-            prop="subscriptionTags"
+          <nut-cell
+            class="nut-form-item line include-subs-trigger"
+            tabindex="0"
+            role="button"
+            :aria-expanded="!manualSubscriptionsIsFold"
+            @click.stop="toggleManualSubscriptionsFold"
+            @keydown.enter.prevent="toggleManualSubscriptionsFold"
+            @keydown.space.prevent="toggleManualSubscriptionsFold"
           >
-            <nut-input
-              :border="false"
-              class="nut-input-text"
-              v-model.trim="form.subscriptionTags"
-              :placeholder="$t(`editorPage.subConfig.basic.subscriptionTags.placeholder`)"
-              type="text"
-              input-align="right"
-              left-icon="tips"
-              right-icon="rect-right"
-              @click-left-icon="subscriptionTagsTips"
-              @click-right-icon="showTagPopup('linkTag')"
-            />
-          </nut-form-item>
-          <nut-cell class="nut-form-item line include-subs-trigger" @click.stop="toggleManualSubscriptionsFold">
-            <view class="nut-cell__title nut-form-item__label">
+            <div class="nut-cell__title nut-form-item__label">
               {{ $t(`editorPage.subConfig.basic.subscriptions.label`) }}
-            </view>
-            <view class="nut-cell__value nut-form-item__body">
-              <view class="nut-form-item__body__slots">
+            </div>
+            <div class="nut-cell__value nut-form-item__body">
+              <div class="nut-form-item__body__slots">
                 <nut-input
                   :model-value="selectedSubsDisplay"
                   :border="false"
@@ -358,19 +357,22 @@
                   input-align="right"
                   :right-icon="manualSubscriptionsIsFold ? 'rect-right' : 'rect-down'"
                 />
-              </view>
-            </view>
+              </div>
+            </div>
           </nut-cell>
           <div v-show="!manualSubscriptionsIsFold" class="include-subs-wrapper">
             <div v-show="!manualSubscriptionsIsFold && tags && tags.length > 0" class="tag-check">
               <div class="radio-wrapper">
-                <span
+                <button
                   v-for="i in tags"
-                  :class="{ tag: true, current: i.value === tag }"
+                  :key="i.value"
+                  type="button"
+                  :class="{ tag: true, 'tone-touch-target': true, current: i.value === tag }"
+                  :aria-pressed="i.value === tag"
                   @click="setTag(i.value)"
                 >
                   {{ i.label }}
-                </span>
+                </button>
               </div>
               <nut-checkbox v-model="subCheckbox" :indeterminate="subCheckboxIndeterminate" @click="subCheckboxClick"></nut-checkbox>
             </div>
@@ -388,7 +390,7 @@
               <draggable
                 v-model="displayedSubsSelectList"
                 item-key="0"
-                animation="300"
+                animation="180"
                 :scroll-sensitivity="200"
                 :force-fallback="true"
                 :scroll-speed="8"
@@ -445,6 +447,7 @@
         </template>
 
         <nut-form-item
+          v-if="editType === 'collections'"
           :label="$t(`editorPage.subConfig.basic.ignoreFailedRemoteSub.label`)"
           class="failure-mode-trigger"
           prop="ignoreFailedRemoteSub"
@@ -500,7 +503,7 @@
   </div>
 </div>
 <div v-else style="width: 100%;max-height: 95vh;">
-    <button class="cimg-button" @click="isDis = true">
+    <button type="button" class="cimg-button tone-touch-target" @click="isDis = true">
       <font-awesome-icon icon="fa-solid fa-minimize" />
       {{ $t(`editorPage.subConfig.basic.url.tips.fullScreenEditCancel`) }}
     </button>
@@ -515,6 +518,7 @@
     @refresh="refreshCompare"
   />
   <DesktopPicker
+    v-if="editType === 'collections'"
     v-model="selectedSubFailureMode"
     v-model:visible="showSubFailureModePicker"
     :columns="subFailureModeColumns"
@@ -568,6 +572,7 @@ import { initStores } from "@/utils/initApp";
 import draggable from "vuedraggable";
 import CompareTable from "@/views/CompareTable.vue";
 import ActionBlock from "@/views/editor/ActionBlock.vue";
+import ScriptAction from "@/views/editor/components/ScriptAction.vue";
 import CommonBlock from "@/views/editor/CommonBlock.vue";
 import ActionRadio from "@/views/editor/components/ActionRadio.vue";
 import FilterSelect from "@/views/editor/components/FilterSelect.vue";
@@ -619,8 +624,7 @@ const isEditMode = computed(() => routeConfigName.value !== "UNTITLED");
 const editorGroupingMode = computed<EditorGroupingMode>(() => appearanceSetting.value.editorGroupingMode || "edit-only");
 const editorTabsEnabled = computed(() => {
   if (editorGroupingMode.value === "disabled") return false;
-  if (editorGroupingMode.value === "always") return true;
-  return isEditMode.value;
+  return true;
 });
 const SUB_EDITOR_TABS = ["display", "content", "actions"] as const;
 type SubEditorTab = (typeof SUB_EDITOR_TABS)[number];
@@ -637,7 +641,6 @@ const SUB_EDITOR_PROP_TO_TAB: Partial<Record<string, SubEditorTab>> = {
   passThroughUA: "content",
   ua: "content",
   subUserinfo: "content",
-  subscriptionTags: "content",
   ignoreFailedRemoteSub: "content",
 };
 const availableEditorTabs = computed(() => [...SUB_EDITOR_TABS]);
@@ -764,31 +767,19 @@ type SubSelectRow = [string, string, string | undefined, string[] | undefined, b
   const manualSubscriptionsGroupInitialized = ref(false);
   const manualSubscriptionsGroupTouched = ref(false);
   const tagPopupVisible = ref(false);
-  const tagType = ref('tag'); // 标签tag | 关联订阅标签linkTag
   const tagPopupRef = ref(null);
-  const currentTag = computed(() => {
-    if (tagType.value === 'linkTag') {
-      return form.subscriptionTags
-    } else {
-      return form.tag
-    }
-  })
-  const showTagPopup = (type:string) => {
-    tagType.value = type || 'tag'
+  const currentTag = computed(() => form.tag)
+  const showTagPopup = () => {
     tagPopupVisible.value = true
   };
   const setTagValue = (tag: any) => {
-    if (tagType.value === 'linkTag') {
-      form.subscriptionTags = tag;
-    } else {
-      form.tag = tag;      
-    }
+    form.tag = tag;
   };
 const selectedSubs = computed(() => {
   const subscriptions = form.subscriptions || [];
   if(!Array.isArray(subscriptions) || subscriptions.length === 0) {
     if (!Array.isArray(subsSelectList.value) || subsSelectList.value.length === 0) return `: ${t(`editorPage.subConfig.basic.subscriptions.empty`)}`
-    return `: ${t(`editorPage.subConfig.basic.subscriptions.none`)}`
+    return `: ${t(`editorPage.subConfig.basic.subscriptions.allEnabled`)}`
   }
     return `: ${subscriptions.map((name) => {
       const sub = subsStore.getOneSub(name);
@@ -806,14 +797,9 @@ const selectedSubsDisplay = computed(() => selectedSubs.value.replace(/^:\s*/, "
         note: t(`${prefix}.disabledNote`),
       },
       {
-        value: "enabled",
-        label: t(`${prefix}.enabled`),
-        note: t(`${prefix}.enabledNote`),
-      },
-      {
-        value: "quiet",
-        label: t(`${prefix}.quiet`),
-        note: t(`${prefix}.quietNote`),
+        value: "skip",
+        label: t(`${prefix}.skip`),
+        note: t(`${prefix}.skipNote`),
       },
     ];
   });
@@ -826,7 +812,7 @@ const selectedSubsDisplay = computed(() => selectedSubs.value.replace(/^:\s*/, "
   const subFailureModeValue = computed(() => {
     return form.ignoreFailedRemoteSub === false || form.ignoreFailedRemoteSub == null
       ? "disabled"
-      : form.ignoreFailedRemoteSub;
+      : "skip";
   });
   const subFailureModeColumns = computed(() => {
     return subFailureModeOptions.value.map((option) => ({
@@ -963,8 +949,8 @@ watchEffect(() => {
   }
   const newProcess = JSON.parse(JSON.stringify(sourceData.process));
   let ignoreFailedRemoteSub = sourceData.ignoreFailedRemoteSub;
-  if (ignoreFailedRemoteSub === true) {
-    ignoreFailedRemoteSub = 'quiet';
+  if (ignoreFailedRemoteSub === true || ignoreFailedRemoteSub === 'quiet' || ignoreFailedRemoteSub === 'enabled') {
+    ignoreFailedRemoteSub = 'skip';
   } else if (ignoreFailedRemoteSub === false || ignoreFailedRemoteSub == null) {
     ignoreFailedRemoteSub = 'disabled';
   }
@@ -980,10 +966,6 @@ watchEffect(() => {
   form.tag = Array.isArray(sourceData.tag)
     ? sourceData.tag.join(", ")
     : sourceData.tag;
-  form.subscriptionTags = Array.isArray(sourceData.subscriptionTags)
-    ? sourceData.subscriptionTags.join(", ")
-    : sourceData.subscriptionTags;
-
   switch (editType) {
     case "collections":
       form.subscriptions = Array.isArray(sourceData.subscriptions)
@@ -1042,6 +1024,10 @@ watchEffect(() => {
             break;
           case "Handle Duplicate Operator":
             action.component = shallowRef(HandleDuplicate);
+            break;
+          case "Script Filter":
+          case "Script Operator":
+            action.component = shallowRef(ScriptAction);
             break;
           default:
             break;
@@ -1220,14 +1206,6 @@ const fetchCompareData = async () => {
           .filter((item: string) => item.length)
       ),
     ];
-    data.subscriptionTags = [
-      ...new Set(
-        (data.subscriptionTags || "")
-          .split(",")
-          .map((item: string) => item.trim())
-          .filter((item: string) => item.length)
-      ),
-    ];
     actionsChecked.forEach((item) => {
       if (!item[1]) {
         const index = data.process.findIndex((i) => i.id === item[0]);
@@ -1365,14 +1343,6 @@ const submit = () => {
           .filter((item: string) => item.length)
       ),
     ];
-    data.subscriptionTags = [
-      ...new Set(
-        (data.subscriptionTags || "")
-          .split(",")
-          .map((item: string) => item.trim())
-          .filter((item: string) => item.length)
-      ),
-    ];
     data["display-name"] = data.displayName;
     data.process = actionsToProcess(data.process, actionsList, ignoreList);
     if (data.ignoreFailedRemoteSub === "disabled"){
@@ -1385,7 +1355,7 @@ const submit = () => {
     if (configName === "UNTITLED") {
       res = await cloudflareApi.createItem(editType, data);
       await subsStore.fetchSubsData();
-      if (data.source === "remote") await initStores(false, true, false);
+      if (data.source === "remote") await initStores(false, true, { forceFlows: true });
     } else {
       let apiType = "";
       if (editType === "subs") {
@@ -1420,17 +1390,12 @@ const submit = () => {
 // 名称验证器
 const nameValidator = (val: string): Promise<boolean> => {
   return new Promise((resolve) => {
-    if (val === "UNTITLED") resolve(false);
-    if (/\//.test(val)) {
-      resolve(false);
-    }
+    if (!/^[a-z0-9_-]{1,64}$/.test(val) || val === "UNTITLED") return resolve(false);
     const nameList = [
       ...subsStore.subs.map((item) => item.name),
       ...subsStore.collections.map((item) => item.name),
     ];
-    nameList.includes(val) && configName !== val
-      ? resolve(false)
-      : resolve(true);
+    return resolve(!(nameList.includes(val) && configName !== val));
   });
 };
 
@@ -1463,13 +1428,14 @@ const urlValidator = (val: string): Promise<boolean> => {
     }
   }
   // 图标
+  const hasCustomIcon = computed(() => Boolean(String(form.icon || "").trim()));
   const subIcon = computed(() => {
-    if (form.icon) {
-      return form.icon
-    } else {
-      return appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon
+    const customIcon = String(form.icon || "").trim();
+    if (customIcon) {
+      return customIcon;
     }
-  })
+    return appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon;
+  });
   const uaTips = () => {
     Dialog({
         title: t("editorPage.subConfig.basic.ua.tips.title"),
@@ -1486,18 +1452,6 @@ const urlValidator = (val: string): Promise<boolean> => {
         title: t("editorPage.subConfig.basic.subUserinfo.tips.title"),
         content: t("editorPage.subConfig.basic.subUserinfo.tips.content"),
         popClass: 'auto-dialog',
-        okText: 'OK',
-        noCancelBtn: true,
-        closeOnPopstate: true,
-        lockScroll: false,
-      });
-  };
-  const subscriptionTagsTips = () => {
-    Dialog({
-        title: t("editorPage.subConfig.basic.subscriptionTags.tips.title"),
-        content: t("editorPage.subConfig.basic.subscriptionTags.tips.content"),
-        popClass: 'auto-dialog',
-        textAlign: 'left',
         okText: 'OK',
         noCancelBtn: true,
         closeOnPopstate: true,
@@ -1813,11 +1767,13 @@ const handleEditGlobalClick = () => {
 
 <style lang="scss" scoped>
 .page-wrapper {
-  padding: 0 var(--safe-area-side) calc(v-bind("padding") + 63px)
+  padding: 0 var(--safe-area-side) calc(v-bind("padding") + 72px)
     var(--safe-area-side);
 
   :deep(.nut-cell-group__warp) {
-    border-radius: var(--item-card-radios);
+    border-radius: var(--tone-radius-lg);
+    background: var(--tone-bg-surface);
+    border: 1px solid var(--tone-border);
   }
   :deep(.nut-icon-tips:before), :deep(.nut-icon-shop:before) {
     cursor: pointer;
@@ -1833,17 +1789,17 @@ const handleEditGlobalClick = () => {
 }
 .radio-wrapper {
   display: flex;
-  // justify-content: start;
   flex-wrap: wrap;
   justify-content: flex-end;
 
   :deep(.nut-radio__button.false) {
-    background: var(--divider-color);
-    border-color: transparent;
-    color: var(--second-text-color);
+    background: var(--tone-bg-subtle);
+    border-color: var(--tone-border);
+    color: var(--tone-ink-secondary);
   }
   :deep(.nut-radio__button) {
     padding: 5px 10px;
+    border-radius: var(--tone-radius-pill);
   }
 }
 
@@ -1852,48 +1808,71 @@ const handleEditGlobalClick = () => {
   .sticky-title-icon-container {
     display: flex;
     justify-content: center;
+    padding: 8px 0 4px;
     .nut-image {
-      cursor: pointer;
-      width: 70px;
-      height: 70px;
-      border-radius: 10px;
+      width: 64px;
+      height: 64px;
+      border-radius: var(--tone-radius-md);
+      border: 1px solid var(--tone-border);
       overflow: hidden;
-      background: transparent;
-      padding: 10px;
+      background: var(--tone-bg-surface);
+      padding: 8px;
       :deep(img) {
         width: 100%;
         height: 100%;
-        border-radius: 12px;
+        border-radius: var(--tone-radius-sm);
       }
     }
     .sub-item-customer-icon {
       :deep(img) {
-        & {
-          opacity: 0.8;
-          filter: brightness(var(--img-brightness));
-        }
+        filter: grayscale(1) brightness(var(--img-brightness));
       }
     }
   }
   .button-tips {
-    color: var(--primary-color);
+    border: 0;
+    background: transparent;
+    padding: 2px 4px;
+    border-radius: var(--tone-radius-sm);
+    color: var(--tone-ink);
     cursor: pointer;
-    font-size: 12px;
+    font: inherit;
+    font-size: var(--tone-text-xs);
     text-decoration: underline;
+    text-underline-offset: 2px;
     margin-left: 6px;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
   }
   .label-tips {
     display: inline-flex;
     flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tone-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
+
     .tips {
       display: inline-flex;
       align-items: center;
       span {
-        color: var(--primary-color);
+        color: var(--tone-ink);
         text-decoration: underline;
-        font-size: 12px;
-        // color: #fa2c19;
+        text-underline-offset: 2px;
+        font-size: var(--tone-text-xs);
       }
     }
   }
@@ -1922,25 +1901,26 @@ const handleEditGlobalClick = () => {
   .local-preview-summary {
     margin: 10px -15px 12px;
     padding: 10px 12px;
-    border-radius: var(--item-card-radios);
-    border: 1px solid var(--divider-color);
-    background: var(--card-color);
-    color: var(--second-text-color);
-    font-size: 12px;
+    border-radius: var(--tone-radius-md);
+    border: 1px solid var(--tone-border);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink-secondary);
+    font-size: var(--tone-text-xs);
+    font-variant-numeric: tabular-nums;
 
     &.is-success {
-      border-color: color-mix(in srgb, var(--primary-color) 35%, var(--divider-color));
+      border-color: var(--tone-border-control);
 
       .summary-title {
-        color: var(--primary-color);
+        color: var(--tone-success);
       }
     }
 
     &.is-danger {
-      border-color: color-mix(in srgb, var(--danger-color, #fa2c19) 35%, var(--divider-color));
+      border-color: var(--tone-danger);
 
       .summary-title {
-        color: var(--danger-color, #fa2c19);
+        color: var(--tone-danger);
       }
     }
 
@@ -1966,12 +1946,102 @@ const handleEditGlobalClick = () => {
 
   :deep(.nut-form-item__label) {
     width: auto;
+    color: var(--tone-ink-secondary);
   }
-  :deep(.nut-input-text){
+  :deep(input.nut-input-text) {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+    font-size: var(--tone-text-sm);
+    box-sizing: border-box;
+    transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out),
+      box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+    &::placeholder {
+      color: var(--tone-ink-muted);
+    }
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+      border-color: var(--tone-primary);
+      background: var(--tone-bg-surface);
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    &:disabled {
+      color: var(--tone-ink-disabled);
+      border-color: var(--tone-border);
+      background: var(--tone-bg-disabled, var(--tone-bg-subtle));
+      cursor: not-allowed;
+    }
+  }
+  :deep(.nut-input.nut-input-text) {
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+    box-sizing: border-box;
+    transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out),
+      box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+    &:focus-within {
+      border-color: var(--tone-primary);
+      background: var(--tone-bg-surface);
+      box-shadow: var(--tone-shadow-focus);
+    }
+
     .nut-input-inner {
       .nut-input-right-icon {
         margin-left: 8px;
       }
+    }
+
+    input {
+      color: var(--tone-ink);
+      &::placeholder {
+        color: var(--tone-ink-muted);
+      }
+    }
+  }
+  :deep(.nut-textarea.nut-input-text),
+  :deep(.nut-textarea.textarea-wrapper) {
+    padding: 8px 10px;
+    border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+    box-sizing: border-box;
+    transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out),
+      box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+    &:focus-within {
+      border-color: var(--tone-primary);
+      background: var(--tone-bg-surface);
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    textarea {
+      color: var(--tone-ink);
+      &::placeholder {
+        color: var(--tone-ink-muted);
+      }
+    }
+  }
+  @media (max-width: 767px) {
+    :deep(input.nut-input-text),
+    :deep(.nut-input.nut-input-text input),
+    :deep(.nut-textarea textarea) {
+      font-size: 16px;
     }
   }
 }
@@ -1985,20 +2055,31 @@ const handleEditGlobalClick = () => {
   width: 100%;
   padding: 8px var(--safe-area-side) calc(v-bind("padding") + 8px)
     var(--safe-area-side);
-  z-index: 20;
-  background: var(--background-color);
-  border-top: 1px solid var(--divider-color);
+  z-index: var(--tone-z-dock);
+  background: var(--tone-glass-bar-bg);
+  backdrop-filter: blur(var(--tone-glass-bar-blur)) saturate(var(--tone-glass-bar-saturate));
+  -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur)) saturate(var(--tone-glass-bar-saturate));
+  border-top: 1px solid var(--tone-glass-bar-border, var(--tone-border));
+  box-shadow: var(--tone-glass-bar-shadow);
   @include centered-fixed-container;
 
   .btn {
-    border-radius: 8px;
+    border-radius: var(--tone-radius-md);
+    min-height: 40px;
     padding: 4px 12px;
-    font-size: 14px;
+    font-size: var(--tone-text-caption);
+    font-weight: 500;
     display: flex;
     justify-content: center;
     align-items: center;
     svg {
       margin-right: 4px;
+    }
+  }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .btn {
+      min-height: 44px;
     }
   }
 
@@ -2015,12 +2096,48 @@ const handleEditGlobalClick = () => {
 .ignore-failed-wrapper {
   flex-direction: row;
   justify-content: space-between;
+  align-items: center;
   :deep(.nut-form-item__label) {
     width: auto;
   }
   .switch-wrapper {
     display: flex;
-    justify-content: flex-end
+    justify-content: flex-end;
+    align-items: center;
+
+    :deep(.nut-switch) {
+      background: var(--tone-primary);
+      border: 1px solid var(--tone-primary);
+      box-sizing: border-box;
+      transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+        border-color var(--tone-dur-control) var(--tone-ease-out);
+
+      .switch-button {
+        background: var(--tone-switch-thumb-checked);
+        box-shadow: var(--tone-switch-thumb-checked-shadow);
+        transition: transform var(--tone-dur-control) var(--tone-ease-out),
+          background-color var(--tone-dur-control) var(--tone-ease-out);
+      }
+
+      &.switch-close {
+        background: var(--tone-switch-track);
+        border-color: var(--tone-border-control);
+
+        .switch-button {
+          background: var(--tone-ink-secondary);
+          box-shadow: var(--tone-shadow-xs);
+        }
+
+        .close-line {
+          background: var(--tone-bg-surface);
+        }
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--tone-shadow-focus);
+      }
+    }
   }
 }
 
@@ -2086,32 +2203,40 @@ const handleEditGlobalClick = () => {
   .radio-wrapper {
     display: flex;
     justify-content: flex-start;
+    gap: 4px;
 
-    // :deep(.nut-radio__button.false) {
-    //   background: var(--divider-color);
-    //   border-color: transparent;
-    //   color: var(--second-text-color);
-    // }
     .tag {
-      font-size: 12px;
-      color: var(--second-text-color);
-      margin: 0px 5px 0 0;
-      padding: 7.5px 2.5px 4px;
+      border: 1px solid var(--tone-border);
+      background: transparent;
+      font: inherit;
+      font-size: var(--tone-text-xs);
+      font-weight: 500;
+      color: var(--tone-ink-muted);
+      padding: 4px 10px;
+      border-radius: var(--tone-radius-pill);
       cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
-      border-bottom: 1px solid transparent;
+      transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+        border-color var(--tone-dur-control) var(--tone-ease-out),
+        color var(--tone-dur-control) var(--tone-ease-out);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--tone-shadow-focus);
+      }
     }
     .current {
-      border-bottom: 1px solid var(--primary-color);
-      color: var(--primary-color);
+      border-color: var(--tone-primary);
+      background: var(--tone-primary);
+      color: var(--tone-ink-on-primary);
+      font-weight: 600;
     }
   }
 
   :deep(.nut-form-item__label) {
     width: 100%;
-    font-size: 12px;
-    // margin-bottom: 12px;
+    font-size: var(--tone-text-xs);
   }
 
   .subs-checkbox-wrapper {
@@ -2135,7 +2260,7 @@ const handleEditGlobalClick = () => {
         }
 
         .sub-img-wrapper {
-          font-size: 13px;
+          font-size: var(--tone-text-sm);
 
           .icon {
             margin-right: 6px;
@@ -2167,21 +2292,19 @@ const handleEditGlobalClick = () => {
 
     .subs-checkbox {
       justify-content: space-between;
-      // margin-left: 16px;
       padding: 16px 0 0 0;
 
       &:not(:last-child) {
         padding: 16px 0 16px 0;
-        border-bottom: 1px solid;
-        border-color: var(--divider-color);
+        border-bottom: 1px solid var(--tone-border);
       }
 
       .sub-img-wrapper {
         max-width: 100%;
         display: flex;
         align-items: center;
-        font-size: 14px;
-        color: var(--second-text-color);
+        font-size: var(--tone-text-caption);
+        color: var(--tone-ink-secondary);
         position: relative;
         .icon {
           margin-right: 8px;
@@ -2206,7 +2329,6 @@ const handleEditGlobalClick = () => {
           }
           .tag {
             margin: 4px 0 0 4px;
-            // white-space: nowrap;
           }
         }
 
@@ -2226,7 +2348,7 @@ const handleEditGlobalClick = () => {
           right: 0;
           top: 50%;
           transform: translateY(-50%);
-          color: var(--second-text-color);
+          color: var(--tone-ink-faint);
           font-size: 16px;
           padding: 10px;
         }

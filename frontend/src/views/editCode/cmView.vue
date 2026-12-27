@@ -3,31 +3,97 @@
     <div
       class="cm-img-button"
       :class="{ 'nodark-imgbutton': !isDarkModeEnabled }"
+      role="toolbar"
     >
-      <div v-if="openPanel">
-        <button @click="hiCode"><img :src="jsimg" /></button>
-        <button @click="undoCode"><img :src="undoimg" /></button>
-        <button @click="redoCode"><img :src="redoimg" /></button>
-        <button v-if="isJS" @click="formatCode"><img :src="format" /></button>
-        <button @click="searchs"><img :src="searchimg" /></button>
-        <button @click="copyText"><img :src="copyimg" /></button>
-        <button @click="delAllCode"><img :src="del" /></button>
-        <button @click="pasteNav"><img :src="paste" /></button>
+      <div v-if="openPanel" class="cm-toolbar-group">
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.toggleHighlight')"
+          :title="t('codeEditor.toolbar.toggleHighlight')"
+          :aria-pressed="isJS"
+          @click="hiCode"
+        >
+          <img :src="jsimg" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.undo')"
+          :title="t('codeEditor.toolbar.undo')"
+          @click="undoCode"
+        >
+          <img :src="undoimg" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.redo')"
+          :title="t('codeEditor.toolbar.redo')"
+          @click="redoCode"
+        >
+          <img :src="redoimg" alt="" />
+        </button>
+        <button
+          v-if="isJS"
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.format')"
+          :title="t('codeEditor.toolbar.format')"
+          @click="formatCode"
+        >
+          <img :src="format" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.search')"
+          :title="t('codeEditor.toolbar.search')"
+          @click="searchs"
+        >
+          <img :src="searchimg" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.copy')"
+          :title="t('codeEditor.toolbar.copy')"
+          @click="copyText"
+        >
+          <img :src="copyimg" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.clear')"
+          :title="t('codeEditor.toolbar.clear')"
+          @click="delAllCode"
+        >
+          <img :src="del" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.paste')"
+          :title="t('codeEditor.toolbar.paste')"
+          @click="pasteNav"
+        >
+          <img :src="paste" alt="" />
+        </button>
       </div>
-      <span
-        v-else
-        style="
-          opacity: 0.9;
-          font-size: 12px;
-          padding-left: 10px;
-          line-height: 14px;
-          height: 22px;
-          color: var(--second-text-color);
-        "
-      >
-        {{ Length }} &nbsp;
+      <span v-else class="cm-doc-length tone-tabular">
+        {{ Length }}
       </span>
-      <button @click="setPanel"><img :src="more" /></button>
+      <button
+        type="button"
+        class="cm-toolbar-btn tone-touch-target"
+        :aria-label="t('codeEditor.toolbar.toggleToolbar')"
+        :title="t('codeEditor.toolbar.toggleToolbar')"
+        :aria-expanded="openPanel"
+        @click="setPanel"
+      >
+        <img :src="more" alt="" />
+      </button>
     </div>
 
     <div ref="viewRef" style="width: 100%; font-size: 12px" />
@@ -39,7 +105,8 @@
 import { darkCode } from "./dark.js";
 import { lightCode } from "./light.js";
 import { javascript } from "@codemirror/lang-javascript";
-import { ref, onMounted, watch, watchEffect } from "vue";
+import { ref, onBeforeUnmount, onMounted, watch, watchEffect } from "vue";
+import { useI18n } from "vue-i18n";
 
 import {
   highlightSelectionMatches,
@@ -80,8 +147,8 @@ import jsimg from "@/views/editCode/svg/jsimg.svg";
 import { useSettingsStore } from "@/store/settings";
 import { useCodeStore } from "@/store/codeStore";
 import { storeToRefs } from "pinia";
-import beautify from "js-beautify";
 import { useAppNotifyStore } from "@/store/appNotify";
+const { t } = useI18n();
 const { toClipboard } = useV3Clipboard();
 const { showNotify } = useAppNotifyStore();
 
@@ -213,11 +280,16 @@ const updateDarkModeStatus = () => {
   ).matches;
 };
 
+let darkModeMediaQuery = null;
 updateDarkModeStatus();
 if (theme.value.auto === true) {
-  const darkModeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  darkModeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   darkModeMediaQuery.addEventListener("change", updateDarkModeStatus);
 }
+onBeforeUnmount(() => {
+  darkModeMediaQuery?.removeEventListener("change", updateDarkModeStatus);
+  view?.destroy?.();
+});
 watchEffect(() => {
   if (theme.value.auto === false) {
     if (/^mocha$|light/.test(theme.value.name)) {
@@ -297,6 +369,7 @@ const redoCode = () => redo(view);
 
 async function formatCode() {
   try {
+    const { default: beautify } = await import("js-beautify");
     cmStore.setEditCode(
       [props.id],
       beautify
@@ -352,95 +425,162 @@ const pasteNav = async () => {
 .cm-panels.cm-panels-bottom {
   padding: 10px;
   border-top: none !important;
-  border-radius: 15px;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-lg);
   margin-left: 3%;
   margin-right: 3%;
-  margin-top: 30px;
+  margin-top: 24px;
   bottom: 24px !important;
   line-height: 16px;
+  background: var(--tone-bg-surface) !important;
+  box-shadow: var(--tone-shadow-popover);
 }
 
 .cmviewRef {
-  border-radius: 16px;
+  border-radius: var(--tone-radius-lg);
 }
 
 .ͼ1 .cm-button {
-  margin: .6em 0.2em .6em .6em !important;
-  padding: .2em 1em;
+  margin: 0.5em 0.2em 0.5em 0.5em !important;
+  padding: 0.25em 0.85em;
   white-space: pre;
 }
 
 .cm-img-button {
   display: flex;
-  padding-top: 9px;
-  z-index: 10;
-  height: 33px;
-  width: 100%;
+  align-items: center;
   justify-content: flex-end;
-  // position: absolute;
-  // top: 42px;
-  // background-color: var(--card-color);
+  gap: 2px;
+  padding: 4px 6px;
+  z-index: 10;
+  min-height: 40px;
+  width: 100%;
+  box-sizing: border-box;
+
+  .cm-toolbar-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
   img {
     width: 16px;
     height: 16px;
-  }
-  button {
-    cursor: pointer;
+    display: block;
   }
 }
 
-.cm-img-button button {
-  height: 16px;
-  background-repeat: no-repeat;
-  border: none;
-  background: none;
-  padding: 0;
-  margin: 0;
-  width: 33px;
-  transition: transform 0.2s;
+.cm-doc-length {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: var(--tone-text-xs);
+  line-height: 1.4;
+  color: var(--tone-ink-muted);
+  font-variant-numeric: tabular-nums;
 }
-.cimg-button {
-  // width: 33px;
-  height: 16px;
-  font-size: 12px;
-  background-repeat: no-repeat;
-  border: none;
-  background: none;
+
+.cm-img-button .cm-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
   padding: 0;
   margin: 0;
-  margin-left: 10px;
-  margin-top: 8px;
-  color: var(--comment-text-color);
-  // position: absolute;
+  border: none;
+  border-radius: var(--tone-radius-sm);
+  background: transparent;
   cursor: pointer;
-}
-.cm-img-button button:hover {
-  transform: scale(0.9);
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    transform var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+  }
+
+  &:active {
+    transform: scale(var(--tone-press-scale-icon));
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
 }
 
-.cm-img-button button:active {
-  transform: scale(0.9);
-  filter: invert(0.5);
+@media (pointer: coarse), (max-width: 767px) {
+  .cm-img-button {
+    min-height: 48px;
+  }
+
+  .cm-img-button .cm-toolbar-btn {
+    min-width: 44px;
+    height: 44px;
+  }
+}
+
+.cimg-button {
+  min-height: 32px;
+  font-size: var(--tone-text-xs);
+  background-repeat: no-repeat;
+  border: none;
+  border-radius: var(--tone-radius-sm);
+  background: none;
+  padding: 4px 8px;
+  margin: 4px 0 4px 6px;
+  color: var(--tone-ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover:not(:disabled) {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
+
+  &:disabled {
+    color: var(--tone-ink-disabled);
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
 }
 
 .cm-button {
   background-image: none !important;
-  background-color: #88828217 !important;
-  border: none !important;
-  border-radius: 10px !important;
+  background-color: var(--tone-bg-subtle) !important;
+  color: var(--tone-ink) !important;
+  border: 1px solid var(--tone-border) !important;
+  border-radius: var(--tone-radius-sm) !important;
+}
+
+.cm-button:active {
+  background-color: var(--tone-border) !important;
 }
 
 .cm-textfield {
   vertical-align: middle;
-  color: inherit;
-  font-size: 70%;
-  border: 1px solid #8b8b8b3b !important;
-  border-radius: 10px;
-  background-color: transparent !important;
+  color: var(--tone-ink);
+  font-size: var(--tone-text-xs);
+  border: 1px solid var(--tone-border-control) !important;
+  border-radius: var(--tone-radius-sm);
+  background-color: var(--tone-bg-surface) !important;
   width: 40%;
-  padding: 0.2em 0.5em;
-  border-color: none !important;
-  outline: none;
+  padding: 0.25em 0.6em;
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--tone-primary) !important;
+    box-shadow: var(--tone-shadow-focus);
+  }
 }
 
 .cm-panel.cm-search input[type="checkbox"] {
@@ -448,15 +588,16 @@ const pasteNav = async () => {
   width: 12px !important;
   height: 14px !important;
   margin-top: 5px !important;
-  background-color: #00000000 !important;
+  background-color: transparent !important;
   -webkit-appearance: none;
   appearance: none;
 }
 
-input[type="checkbox"]:checked {
-  border: 6px solid #8b8b9256 !important;
+.cm-panel.cm-search input[type="checkbox"]:checked {
+  border: 6px solid var(--tone-primary) !important;
   border-radius: 2px;
 }
+
 .cm-button[name="replace"] {
   margin-left: 10px !important;
 }
@@ -466,29 +607,18 @@ input[type="checkbox"]:checked {
 
 .cm-panel.cm-search label {
   margin: 0.2em 0.5em 0.5em 1.2em !important;
+  font-size: var(--tone-text-xs) !important;
 }
 
-.cm-panel.cm-search label {
-  font-size: 90% !important;
-}
-
-.nodark-imgbutton {
+.nodark-imgbutton img {
   filter: invert(1);
 }
+
 .ͼ1.cm-focused {
-  outline: none;
+  outline: 1px solid var(--tone-border-control);
 }
 
 .ͼ1u .cm-panels.cm-panels-bottom {
   border-top: none;
-}
-
-.cm-panels.cm-panels-bottom {
-  background: var(--card-color) !important;
-  box-shadow: 0 0 6px #919db687;
-}
-
-.cm-button:active {
-  background-color: #b6d9eba6 !important;
 }
 </style>

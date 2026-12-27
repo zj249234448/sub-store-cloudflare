@@ -1,6 +1,6 @@
 export default {
   specificWord: {
-    singleSub: "Single",
+    singleSub: "Source",
     collectionSub: "Collection",
     unknownType: "Unknown Type",
     unknownSource: "Unknown Source",
@@ -10,34 +10,40 @@ export default {
     or: "or",
     type: "Type",
     none: "None",
-    confirm: "Confirm"
+    confirm: "Confirm",
+    close: "Close"
   },
   globalNotify: {
+    defaultTitle: "Notice",
+    errorTitle: "Operation failed",
     refresh: {
       succeed: "Refresh Completed",
-      flowFailed: "Refresh of {name} failed!",
+      flowFailed: "Refresh of {name} failed",
       failed: "Refresh Failed\n",
       loading: "Refreshing Data...",
-      backendChanged: "Backend changed. Refreshing data..."
+      backendChanged: "The Worker was updated. Refreshing data..."
     },
     request: {
       failedWithStatus: "Request failed: {status} {statusText}",
       failedStatusOnly: "Request failed: {status}",
       failed: "Request failed",
-      network: "Network error or backend unavailable\n",
-      noResponse: "No response received"
+      network: "Network error or the Worker API is unreachable\n",
+      noResponse: "No response received",
+      unauthorized: "The admin token is invalid or expired. Please enter it again."
     }
   },
   navBar: {
+    primaryNav: "Primary navigation",
     langSwitcher: {
-      cellTitle: "Tap a language to switch",
       zh: "简体中文",
       en: "English",
-      language: "Language"
+      language: "Language",
+      close: "Close language menu"
     },
     actions: {
+      back: "Back",
       refresh: "Refresh data",
-      add: "Create subscription"
+      add: "Create"
     },
     listSearch: {
       open: "Search",
@@ -47,57 +53,126 @@ export default {
     },
     pagesTitle: {
       sub: "Subscriptions",
+      tools: "Tools",
       my: "Settings",
-      subEditor: "Subscription Editor",
+      subEditor: "Edit Subscription",
+      sourceCreate: "Create Source",
+      sourceEdit: "Edit Source",
+      collectionCreate: "Create Collection",
+      collectionEdit: "Edit Collection",
       preview: "Preview",
       notFound: "404 Not Found"
     }
   },
   tabBar: {
-    sub: "Subs",
+    sub: "Subscriptions",
+    tools: "Tools",
     my: "Settings"
   },
+  toolsPage: {
+    resourceTypes: {
+      source: "Source",
+      collection: "Collection",
+      template: "Rule template",
+      share: "Share link"
+    },
+    converter: {
+      title: "One-shot conversion",
+      kind: "Input type",
+      target: "Output target",
+      proxy: "Nodes / subscription",
+      rule: "Rules",
+      input: "Paste content to convert",
+      output: "Converted result",
+      run: "Convert",
+      copy: "Copy result",
+      stats: "Parsed {parsed} · emitted {emitted} · skipped {skipped}"
+    },
+    shares: {
+      title: "Scoped share links",
+      resourceType: "Resource type",
+      resource: "Resource",
+      noResource: "Nothing to share yet",
+      target: "Output target",
+      autoTarget: "Auto (by client UA)",
+      expires: "Lifetime (hours, 0 = never expires)",
+      expiresError: "Enter a whole number from 0 to {max}",
+      create: "Create link",
+      createdTitle: "Link created",
+      createdHint: "Copy it now. The token is shown only once.",
+      copy: "Copy",
+      empty: "No scoped links",
+      enabled: "Enabled",
+      disabled: "Disabled",
+      expiresAt: "Expires {time}",
+      never: "Never expires",
+      disable: "Disable",
+      enable: "Enable"
+    },
+    recycle: {
+      title: "Recycle bin",
+      empty: "Recycle bin is empty",
+      deletedAt: "Deleted {time}",
+      restore: "Restore",
+      purge: "Delete permanently",
+      purgeTitle: "Delete permanently",
+      purgeContent: "Permanently delete {name}? This cannot be undone."
+    },
+    notify: {
+      converted: "Conversion complete",
+      copied: "Copied",
+      shareCreated: "Share link created",
+      restored: "Restored",
+      failed: "Operation failed\n{e}"
+    }
+  },
   notFoundPage: {
-    title: "Oops! URL Error!",
-    desc: "Back to Home Page",
-    backendDesc: "If you are seeing this, it is probably due to a routing interception issue on the front end of your browser. You can force a refresh to see it or use the link directly without affecting the use of this link."
+    title: "Page not found",
+    desc: "Back to home",
+    backendDesc: "The browser's page router intercepted this link. Force-refresh the page or open the link directly; the link itself still works."
   },
   subPage: {
     import: {
       label: "Import",
-      succeed: "Successfully imported!",
-      failed: "Failed to import!\n{e}",
+      succeed: "Imported",
+      failed: "Import failed\n{e}",
       tipsTitle: "Import subscription config",
       tipsContent: "Import a JSON config for one source or collection. Use backup restore on the Settings page for full config migration."
     },
-    addSubTitle: "Choose Subscription type",
-    previewTitle: "Copy/Preview a subscription",
+    addSubTitle: "New subscription",
+    previewTitle: "Preview or copy subscription",
     tag: {
       addTagTitle: "Add Tag",
       tagPlaceholder: "Please enter tag name",
       addTagBtn: "+ New Tag"
     },
     emptySub: {
-      title: "You have no Subscription yet",
+      title: "No subscriptions yet",
       desc: "Add a remote subscription or local node text to start aggregating.",
-      btn: "Create Subscription Now"
+      btn: "Create subscription"
+    },
+    onboarding: {
+      createSource: "Add the first source",
+      openGuide: "Open the five-minute guide",
+      collectionTitle: "Create a collection",
+      createCollection: "Create collection"
     },
     loadFailed: {
-      title: "Load data failed",
-      desc: "Check the admin token, Worker API, and network connection.",
+      title: "Unable to load data",
+      desc: "If you just deployed the app, enter the admin token first. Otherwise, check the Worker API and network connection.",
       btn: "Retry",
+      tokenLabel: "Admin token",
+      tokenPlaceholder: "Enter SUB_STORE_ADMIN_TOKEN",
+      saveAndRetry: "Save and retry",
       doc: "Open deployment docs",
       followOfficialChannel: "Check the project docs before debugging the deployment.",
       about: "Open project docs"
     },
     collectionItem: {
-      noSub: "No subscription included",
-      contain: "Included subs",
-      containTag: "Included subscription tags"
+      noSub: "All enabled sources",
+      contain: "Included sources"
     },
     actions: {
-      openMenu: "Expand quick actions",
-      closeMenu: "Collapse quick actions",
       openApp: "Open subscription website",
       preview: "Preview",
       copyLink: "Copy subscription link",
@@ -116,36 +191,37 @@ export default {
       flow: "Usage / Total",
       showRemainingFlow: "Remaining / Total",
       expires: "Expires",
-      remainingDays: "Remaining Reset Days",
+      remainingDays: "Days until reset",
       remainingDaysUnit: "",
       noRecord: "Refresh to get usage",
-      noFlow: "No flow",
+      noFlow: "Usage info disabled",
       noFlowInfo: "No flow info",
       flowError: "Failed to get usage",
       noExpiresInfo: "No expires info"
     },
     deleteItem: {
       title: "Delete",
-      desc: "Are you sure to delete {displayName}? \nDeleted cannot be restored!",
-      succeedNotify: "Successfully deleted!",
+      desc: "Delete {displayName}?\nIt will be moved to the recycle bin on the Tools page.",
+      succeedNotify: "Deleted",
       btn: {
         confirm: "Delete",
         cancel: "Cancel"
       }
     },
     copyNotify: {
-      succeed: "Successfully copied link!",
-      failed: "Failed to copy subscription link!\n{e}"
+      succeed: "Link copied",
+      failed: "Failed to copy subscription link\n{e}",
+      linkFailed: "Failed to get the subscription link. Please try again later."
     },
     copyConfigNotify: {
       loading: "Cloning...",
-      succeed: "Successfully cloned config!",
-      failed: "Failed to clone config!\n{e}"
+      succeed: "Config cloned",
+      failed: "Failed to clone config\n{e}"
     },
     exportConfigNotify: {
       loading: "Exporting...",
-      succeed: "Successfully exported config!",
-      failed: "Failed to exporte config!\n{e}"
+      succeed: "Config exported",
+      failed: "Failed to export config\n{e}"
     },
     panel: {
       general: "General",
@@ -189,12 +265,12 @@ export default {
       pop: {
         helpTitle: "Help",
         helpContent: "Proxy node actions will be executed in order, and you can drag and drop to sort them.\n\nThe preview switch is used to control whether the action takes effect in the instant preview.\n\nPlease note that node actions will be saved and take effect regardless of whether the preview switch is on or off.",
-        helpBtn: "I Understand",
-        errorTitle: "Submit Error!",
-        errorBtn: "OK",
-        succeedMsg: "Save Successfully!",
-        deleteTitle: "Delete Confirm",
-        deleteDes: "Do you really want to delete this action? Deleted action cannot be restored!",
+        helpBtn: "Got it",
+        errorTitle: "Unable to save",
+        errorBtn: "Review",
+        succeedMsg: "Saved",
+        deleteTitle: "Delete action",
+        deleteDes: "Delete this action? This cannot be undone.",
         deleteConfirm: "Delete it",
         deleteCancel: "Cancel",
         clearTitle: "Clear Confirm",
@@ -204,12 +280,12 @@ export default {
         leaveCancel: "Continue Editing",
         leaveConfirm: "Leave",
         leaveConfirmTitle: "Unsaved Changes",
-        leaveContent: "Unsave changes will be lost without saving.\n\nDo you want to leave editing?",
+        leaveContent: "Unsaved changes will be lost.\n\nLeave the editor anyway?",
         clickTag: {
           title: "Click Tag To Edit",
           content: "There is unsaved content in the input box. Now editing other tags will lose the unsaved content\n\nPlease confirm?",
-          confirm: "confirm",
-          cancel: "cancel"
+          confirm: "Confirm",
+          cancel: "Cancel"
         }
       },
       basic: {
@@ -218,18 +294,18 @@ export default {
         previewDisabledResponseOnlyTips: "Modify Response runs only before sending the download response. Instant preview does not execute it.",
         nodeActionsHelp: "Node Actions Help",
         name: {
-          label: "Name",
-          placeholder: "Unique name(do not include / )",
-          isEmpty: "Name cannot be empty",
-          isInvalid: "The name has been used or is invalid"
+          label: "ID",
+          placeholder: "Lowercase letters, numbers, underscores, or hyphens",
+          isEmpty: "ID is required",
+          isInvalid: "ID is already used or does not match the 1–64 character format"
         },
         remark: {
           label: "Remarks",
-          placeholder: "The remarks"
+          placeholder: "Optional note shown on the card"
         },
         displayName: {
           label: "Display Name",
-          placeholder: "The display name"
+          placeholder: "Name shown in the list"
         },
         subInfoUrl: {
           label: "Sub Info URL",
@@ -245,15 +321,7 @@ export default {
         },
         tag: {
           label: "Tag(s)",
-          placeholder: "Click on the right icon, The tag(s) (separated by comma) will be used for grouping."
-        },
-        subscriptionTags: {
-          label: "Subscription Tag(s)",
-          placeholder: "Click on the right icon, Include all subscriptions that contain one of these tag(s) (separated by comma)",
-          tips: {
-            title: "Collections and single subscriptions",
-            content: "A collection includes:\n\n1. Single subscriptions matched by linked subscription tags\n\n2. Manually selected single subscriptions\n\nFor example, if linked tags are \"A, B\", every single subscription tagged with \"A\" or \"B\" will be included automatically."
-          }
+          placeholder: "Comma-separated tags used for grouping"
         },
         template: {
           label: "Rule Template",
@@ -268,7 +336,7 @@ export default {
           local: "Local",
           mergeSources: "Merge Sources",
           noMerge: "Disabled",
-          localFirst: "Local Fist",
+          localFirst: "Local First",
           remoteFirst: "Remote First"
         },
         url: {
@@ -280,15 +348,16 @@ export default {
             fullScreenEditCancel: "Exit Full Screen Editing",
             label: "Usage",
             title: "Subscription URL(s)",
-            content: "Put one full http(s) remote subscription URL on each line. Multiple lines are fetched and merged.\n\nUsage info parameters:\n\nflowUrl: custom URL for subscription usage info; reads the response body or subscription-userinfo/profile-web-page-url/plan-name response headers\nflowUserAgent: User-Agent for usage info requests\nflowHeaders: request headers for usage info requests, as a URL-encoded one-line JSON string\nnoFlow: skip usage info\nhideExpire: hide expiration time\nshowRemaining: show remaining traffic instead of used traffic\n\nThe remote subscription User-Agent can be set on this page. Timeout and concurrency are configured on the My page.\n\nExample: https://example.com/sub?token=1#flowUrl=https%3A%2F%2Fexample.com%2Fuserinfo&showRemaining"
+            content: "Put one full http(s) remote subscription URL on each line. Multiple lines are fetched and merged.\n\nUsage info parameters:\n\nflowUrl: custom URL for subscription usage info; reads the response body or subscription-userinfo/profile-web-page-url/plan-name response headers\nflowUserAgent: User-Agent for usage info requests\nflowHeaders: request headers for usage info requests, as a URL-encoded one-line JSON string\nnoFlow: skip usage info\nhideExpire: hide expiration time\nshowRemaining: show remaining traffic instead of used traffic\n\nThe remote subscription User-Agent can be set on this page. Timeout and concurrency are configured on the Settings page.\n\nExample: https://example.com/sub?token=1#flowUrl=https%3A%2F%2Fexample.com%2Fuserinfo&showRemaining"
           },
           isEmpty: "URL cannot be empty",
           isIllegal: "Invalid URL"
         },
         subscriptions: {
-          label: "Select included subscriptions",
-          empty: "Please create a subscription first, then use the collection feature",
-          none: "None"
+          label: "Included sources",
+          empty: "Create a source before creating a collection",
+          none: "None",
+          allEnabled: "All enabled sources"
         },
         content: {
           label: "Content",
@@ -313,32 +382,21 @@ export default {
         },
         icon: {
           label: "Icon",
-          placeholder: "Click on the left or top icon, fill in the icon link from the icon library, do not use jpg."
+          placeholder: "Icon image URL (PNG or SVG)"
         },
         isIconColor: {
           label: "Custom Icon Use Original Color"
         },
         ignoreFailedRemoteSub: {
-          label: "Sub Failure Handling",
-          disabled: "Strict Errors",
-          disabledDesc: "Fail immediately and show a notification when subscription processing errors occur.",
-          disabledNote: "fail and notify",
-          enabled: "Skip Remote + Notify",
-          enabledDesc: "Skip failed remote subscriptions and show a notification; other errors still fail.",
-          enabledNote: "other errors still fail",
-          quiet: "Skip Remote Silently",
-          quietDesc: "Skip failed remote subscriptions without showing a notification; other errors still fail.",
-          quietNote: "other errors still fail",
-          fallbackNotify: "Empty on Error + Notify",
-          fallbackNotifyDesc: "If subscription processing hits any error, return an empty result and show a notification.",
-          fallbackNotifyNote: "return empty result",
-          fallbackQuiet: "Empty on Error Silently",
-          fallbackQuietDesc: "If subscription processing hits any error, return an empty result without showing a notification.",
-          fallbackQuietNote: "return empty result"
+          label: "Source failure handling",
+          disabled: "Fail the collection",
+          disabledNote: "stop when any source fails",
+          skip: "Skip failed sources",
+          skipNote: "keep the remaining available sources"
         },
         ua: {
           label: "User-Agent",
-          placeholder: "The User-Agent for downloading resource(s)",
+          placeholder: "User-Agent for fetching this source; blank uses the default",
           placeholderDisabled: "Disable custom UA when passing through",
           tips: {
             title: "Uses the global UA by default",
@@ -354,9 +412,9 @@ export default {
           }
         },
         firstSubFlow: {
-          label: "Pass Through Single Subscription Traffic Info",
+          label: "Use the first source's usage info",
           tips: {
-            title: "Pass Through Single Subscription Traffic Info",
+            title: "Use the first source's usage info",
             content: "A collection passes through usage info from the first source by default. To show aggregate usage, fill subscription-userinfo manually on the related source or use a dedicated flowUrl.",
             okText: "OK"
           }
@@ -367,11 +425,12 @@ export default {
         },
         proxy: {
           label: "Proxy/Policy",
-          placeholder: "The proxy/node/policy for downloading resource(s)"
+          placeholder: "Proxy or policy for fetching remote resources; blank uses the default"
         }
       },
       commonOptions: {
         label: "Common Settings",
+        remove: "Remove",
         useless: {
           label: "Remove Useless Nodes",
           disabled: "Retain",
@@ -418,7 +477,23 @@ export default {
           invalidData: "Invalid data format"
         },
         enable: "Enable",
-        disable: "Disable"
+        disable: "Disable",
+        toggleAll: "Collapse or expand all",
+        toggleItem: "Collapse or expand action",
+        rename: "Rename",
+        saveName: "Save name",
+        cancelName: "Cancel rename",
+        help: "View help",
+        copy: "Copy action",
+        delete: "Delete action",
+        drag: "Drag to reorder",
+        addItem: "Add rule",
+        script: {
+          freeVerified: "Cloudflare Free verified",
+          personal: "Personal build-time script",
+          unavailable: "This script is not available in the deployed Worker. Redeploy a Worker that includes it.",
+          limit: "A source or collection can use at most two script actions"
+        }
       },
       nodeActions: {
         "Flag Operator": {
@@ -638,6 +713,16 @@ export default {
           },
           tipsTitle: "Handle Duplicate Tips",
           tipsDes: "Node deduplication operation instructions"
+        },
+        "Script Filter": {
+          label: "Build-time Script Filter",
+          tipsTitle: "Script Filter",
+          tipsDes: "Runs a filter already bundled with the Worker. No script text is evaluated from the browser, D1, or a remote URL."
+        },
+        "Script Operator": {
+          label: "Build-time Script Operator",
+          tipsTitle: "Script Operator",
+          tipsDes: "Runs a node transformer already bundled with the Worker. Built-ins are Free-verified; personal scripts require redeployment."
         }
       },
       sourceNamePicker: {
@@ -650,18 +735,22 @@ export default {
   },
   myPage: {
     profile: {
-      desc: "Subscription aggregation, node processing, and cloud rule templates",
       runtime: "Runtime",
       storage: "Storage",
       version: "Version"
     },
     backup: {
       title: "Backup and Restore",
-      desc: "Export and restore sources, collections, rule templates, and request settings.",
       export: "Backup",
       restore: "Restore",
       restoreTitle: "Restore backup",
       restoreContent: "Restoring will overwrite sources, collections, rule templates, and settings with the same names. Export a current backup first."
+    },
+    session: {
+      title: "Admin Token",
+      logout: "Log out",
+      confirmTitle: "Log out",
+      confirmContent: "This clears the admin token stored in this browser. You will need to enter it again. Continue?"
     },
     templates: {
       title: "Rule Templates",
@@ -687,18 +776,31 @@ export default {
       title: "Request Settings",
       defaultUserAgent: "Default User-Agent",
       defaultFlowUserAgent: "Usage-info User-Agent",
-      defaultTimeout: "Request timeout in milliseconds",
+      defaultTimeout: "Request timeout (ms)",
       backendRequestConcurrency: "Remote subscription concurrency",
-      backendRequestConcurrencyWaitTime: "Wait time between concurrent requests in milliseconds",
-      summary: "Remote subscription concurrency is {concurrency}; timeout is {timeout}ms."
+      backendRequestConcurrencyWaitTime: "Delay between concurrent requests (ms)",
+      remoteCacheTtl: "Remote cache TTL (s, 0 = off)",
+      remoteCacheStaleOnError: "Serve the last cached copy when a remote source fails",
+      subrequestLimit: "Subrequest limit per request",
+      nodeInfoApiUrl: "Node-info API (HTTPS, must contain {'{ip}'})",
+      unlimited: "Blank = no limit",
+      rangeHint: "{min}–{max}",
+      rangeError: "Enter a whole number from {min} to {max}",
+      nodeInfoApiUrlError: "Must be an HTTPS URL containing {'{ip}'}",
+      required: "Required",
+      invalid: "Some request settings are invalid. Check the highlighted fields."
     },
     btn: {
+      reset: "Reset",
       cancel: "Cancel",
       edit: "Edit",
       save: "Save",
       delete: "Delete"
     },
     notify: {
+      backup: {
+        failedWithError: "Backup failed\n{e}"
+      },
       save: {
         succeed: "Saved",
         failed: "Save failed",
@@ -716,6 +818,10 @@ export default {
   },
   comparePage: {
     title: "Instant Preview",
+    actions: {
+      close: "Close",
+      refresh: "Refresh preview"
+    },
     loading: "Generating node comparison...",
     subscriptionPreviewCopyLabel: "Click to copy the subscription link:",
     subscriptionPreviewLoadFailed: "Load failed: {e}",
@@ -766,6 +872,17 @@ export default {
     }
   },
   codeEditor: {
+    toolbar: {
+      toggleHighlight: "Toggle syntax highlight",
+      undo: "Undo",
+      redo: "Redo",
+      format: "Format code",
+      search: "Find and replace",
+      copy: "Copy all",
+      clear: "Clear content",
+      paste: "Paste from clipboard",
+      toggleToolbar: "Toggle toolbar"
+    },
     copiedLength: "Copied characters: {count}",
     cleared: "Cleared",
     pastedLength: "Pasted characters: {count}",
